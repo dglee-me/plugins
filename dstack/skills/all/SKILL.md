@@ -9,15 +9,16 @@ argument-hint: "만들려는 기능과 목적을 설명해주세요. (e.g. 로�
 
 Input: $ARGUMENTS
 
-First read `../../references/common.md` (relative to this skill folder) and follow it. A ⏸ step ends with a stop for user confirmation.
+First read `../../references/common.md` (relative to this skill folder) and follow it.
 
-Create a todo per step (0–7) at the start. For each step, read the file below (relative to this skill folder) and follow it in order.
+Create a todo per step 1–8 at the start, plus step 0 only when `~/.config/dstack/config.md` does not exist. For each step, read the file below (relative to this skill folder) and follow it in order.
 
-0. Kickoff: section 0 of `../../references/common.md`
-1. Requirements and principles ⏸: `../require/SKILL.md`
-2. Design, debate and decision ⏸: `../architect/SKILL.md`
-3. Approval (repeat until GO): `../approve/SKILL.md`
-4. Build: `../build/SKILL.md`
-5. Perspective review: `../review/SKILL.md`
-6. Optimization and refactor review: `../refactor/SKILL.md`
-7. Test: `../test/SKILL.md`
+0. Setup ⏸: `../setup/SKILL.md`, run by Kickoff when there is no config
+1. Kickoff: section 1 of `../../references/common.md`
+2. Requirements and principles ⏸: `../require/SKILL.md`
+3. Design, debate and decision ⏸: `../architect/SKILL.md`
+4. Approval (repeat until GO): `../approve/SKILL.md`
+5. Build: `../build/SKILL.md`
+6. Perspective review: `../review/SKILL.md`
+7. Optimization and refactor review: `../refactor/SKILL.md`
+8. Test: `../test/SKILL.md`

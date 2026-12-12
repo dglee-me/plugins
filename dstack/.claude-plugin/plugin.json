@@ -1,7 +1,7 @@
 {
   "name": "dstack",
-  "version": "0.2.0",
-  "description": "Feature development workflow: requirements, design debate, approval, build, perspective review, refactor review, test.",
+  "version": "0.3.0",
+  "description": "Feature development workflow",
   "author": {
     "name": "dglee"
   }

@@ -1,19 +1,23 @@
 # plugins
 
-Claude Code plugins by dglee-me.
+한국어 | [English](./README.en.md)
 
-| Plugin | Description |
+플러그인 모음이에요.
+
+| 플러그인 | 설명 |
 |---|---|
-| [dstack](./dstack) | Feature development workflow: requirements, design debate, approval, build, perspective review, refactor review, test. |
+| [dstack](./dstack) | 기능 개발 워크플로우 |
 
-## Install
+## 설치
 
 ```
 claude plugin marketplace add dglee-me/plugins
 claude plugin install dstack@dglee-plugins
 ```
 
-## dstack commands
+## 업데이트
 
-`/dstack:all` runs every step in order. Each step can also run alone:
-`/dstack:require`, `/dstack:architect`, `/dstack:approve`, `/dstack:build`, `/dstack:review`, `/dstack:refactor`, `/dstack:test`.
+```
+claude plugin marketplace update dglee-plugins
+claude plugin update dstack@dglee-plugins
+```
