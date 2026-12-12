@@ -1,0 +1,13 @@
+{
+  "name": "dglee-plugins",
+  "owner": {
+    "name": "dglee-me"
+  },
+  "plugins": [
+    {
+      "name": "dstack",
+      "source": "./dstack",
+      "description": "Personal feature development workflow skills, step by step."
+    }
+  ]
+}
