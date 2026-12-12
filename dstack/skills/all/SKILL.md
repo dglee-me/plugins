@@ -11,7 +11,7 @@ Input: $ARGUMENTS
 
 First read `../../references/common.md` (relative to this skill folder) and follow it.
 
-Create a todo per step 1–8 at the start, plus step 0 only when `~/.config/dstack/config.md` does not exist. For each step, read the file below (relative to this skill folder) and follow it in order.
+Create a todo per step 1–8 at the start, plus step 0 only when `~/.config/dstack/config.md` does not exist. Steps 3–7 run at the scale step 2 sets ("Scale" in common.md). For each step, read the file below (relative to this skill folder) and follow it in order.
 
 0. Setup ⏸: `../setup/SKILL.md`, run by Kickoff when there is no config
 1. Kickoff: section 1 of `../../references/common.md`

@@ -11,9 +11,10 @@ Input: $ARGUMENTS
 
 First read `../../references/common.md` (relative to this skill folder) and follow it.
 
+- Start from the test cases QA listed in step 6 (the `qa` role, or the QA part of a checklist review), if any, and add what they miss.
 - Run test tasks named explicitly.
 - e2e must run in the production mode the project instructions specify. Prepare test data and accounts yourself.
 - When the feature is classified 보안, or lets users reach resources owned by someone, add IDOR cases: with two accounts A and B, request each of A's resources as B by swapping the ID in the path, query and body, for every read, update and delete. Each must be refused, and A's data must stay unchanged.
 - Repeat until no untested item is left.
-- Report the results in one table, one row per test case: ID (`T1`, `T2`, …), case, what was tested (one short line), result (통과 or 실패, with a short reason for 실패). Cover API and screen cases alike.
+- Report the results in one table, one row per test case: ID (`T1`, `T2`, …), acceptance criterion number, case, what was tested (one short line), result (통과 or 실패, with a short reason for 실패). Cover API and screen cases alike.
 - List any case still not run in a separate table with the reason, never inside the results table.

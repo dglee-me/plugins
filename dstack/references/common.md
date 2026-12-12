@@ -36,37 +36,53 @@ Every dstack step follows this file, including when a step skill is invoked on i
 
 Invoking any dstack skill means the user requested subagents and calls to the AI tools in their config.
 
-- Config: `~/.config/dstack/config.md`, written by the setup skill. It lists the AI tools and the models for two tiers: 설계·리뷰 (design and review) and 구현 (implementation).
+- Config: `~/.config/dstack/config.md`, written by the setup skill. It lists the AI tools and the models for three tiers: 설계 (design, step 3), 리뷰 (review, steps 4, 6 and 7) and 구현 (implementation).
 - Participant: one role file in this plugin's `agents/` folder (e.g. `agents/cto.md`) plus one tool and model from the tier the step names.
 - Brief: every brief carries 판단 기준, 기능 원칙, the stack table, the step's inputs and, for every role but the implementer, the role rules below.
-- Failure: if a participant's tool or model fails (e.g. no credits, unavailable), give its role to another model in the same tier, or to a host subagent if none is left. Never drop the role. Report the failure apart from the results and suggest `/dstack:setup`.
+- Failure: if a participant's tool or model fails (e.g. no access, no credits), never drop its role. Show the error and ask with the multiple-choice question tool which model takes the role: the tier's other models first, then host models. Ask in the same call whether to save the switch to the config or use it for this run only. Then rerun that participant.
 - Code changes: in every step, code is written by the `implementer` role on the 구현 tier. The AI running the step orchestrates and does not write code itself. The quick skill is the one exception.
-- Host tool (the AI running this skill): call a subagent with the role's agent (e.g. `dstack:cto`) and the tier's model.
-- Other AI tools, when the config's Agents setting allows them: launch them in a herdr right pane or a tmux split by the Panes setting, or in the background with no pane tool. Write each brief to a file in the scratchpad, starting with the role file's body, and collect results as files.
+- Host tool (the AI running this skill): call a subagent with the role's agent (e.g. `dstack:cto`) and the tier's model. For `inherit`, pass no model, so it runs on the session's model.
+- The user's words for this run win over the config, for this run only: e.g. "herdr로 codex랑 claude한테 리뷰 받아줘" runs those reviewers in herdr panes.
+- Other AI tools, when a tier names one or the user asks for one: launch them in a herdr right pane or a tmux split by the Panes setting, or in the background with no pane tool. Write each brief to a file in the scratchpad, starting with the role file's body, and collect results as files.
 
 ## Role rules
 
 - Stay in your role. Leave other roles' concerns to them unless they block yours.
+- A checklist participant covers every role its brief lists instead, and labels each finding with that role's ID.
 - Weight the 판단 기준 your role file names.
 - Design draft: the design from your role's view, with reasons and sources.
 - Rebuttal or review: findings numbered with your role's ID (`CTO#1`, `CTO#2`, …), each with evidence (file:line, document or source link), why it matters to your role, and a recommendation: fix now or defer.
 - Say plainly when you find nothing. Do not invent findings.
 
+When you merge findings from several participants into one table, keep their role IDs (e.g. `CSO#1`, `QA#2`) in a 출처 column.
+
 ## Feature type and roster
 
-Step 2 classifies the feature, and steps 3, 4 and 6 use the resulting roster. A step invoked alone classifies from its input and states the result with a one-line reason.
+Step 2 classifies the feature. A step invoked alone classifies from its input and states the result with a one-line reason.
 
 - 화면: does it change what users see or touch? yes/no
 - 보안: does it touch authentication, authorization, personal data, secrets or a trust boundary? yes/no
 
-| 화면 | 보안 | Roster |
-|---|---|---|
-| yes | no | 선임 UI/UX 디자이너 (`ux-lead`), 디자이너 (`designer`), 개발자 (`developer`), 사용자 (`user`), 운영자 (`operator`) |
-| no | yes | CTO (`cto`), CSO (`cso`), 개발자 (`developer`), 사용자 (`user`), 운영자 (`operator`) |
-| yes | yes | Both rosters merged, each role once |
-| no | no | CTO (`cto`), 시니어 개발자 (`senior-developer`), 운영자 (`operator`) |
+| 화면 | 보안 | Roster | Core role |
+|---|---|---|---|
+| yes | no | 디자이너 (`designer`), 개발자 (`developer`), 사용자 (`user`), 운영자 (`operator`) | `designer` |
+| no | yes | CTO (`cto`), CSO (`cso`), 개발자 (`developer`), 사용자 (`user`), 운영자 (`operator`) | `cso` |
+| yes | yes | Both rosters merged, each role once | `cso`; 깊게 adds `designer` |
+| no | no | CTO (`cto`), 개발자 (`developer`), 운영자 (`operator`) | `cto` |
 
-Each role is a separate participant with its own brief, never one agent playing several roles. When the 설계·리뷰 tier lists more than one tool or model, deal the roles out across them in turn so different models hold different roles.
+## Scale
+
+Step 2 recommends 기본 or 깊게 and asks with the multiple-choice question tool. Recommend 깊게 when the feature touches security, permissions, payment, data structure or anything hard to undo; otherwise 기본. The user's words skip the question ("깊게 해줘", "가볍게") and can change one step only ("설계만 깊게"). A step invoked alone uses the scale in this conversation, else 기본.
+
+| Step | 기본 | 깊게 |
+|---|---|---|
+| 3 설계 | One checklist participant | The roster, up to 4 participants |
+| 4 승인 | The core role | The core roles |
+| 6 리뷰 | One checklist participant per 리뷰 model, with `qa` in its checklist | The roster, up to 4, plus `qa` |
+| 7 리팩토링 | One `developer` | One `developer` per 리뷰 model |
+
+- Checklist participant: a subagent with no role agent, or another AI tool. Its brief lists the Focus of each roster role file and the role rules.
+- In 깊게, step 2 keeps the roster to the 4 roles that matter most for this feature, and says which it dropped and why; the user can add them back. Each role is a separate participant. When a tier lists more than one tool or model, deal the participants out across them in turn so different models hold different roles.
 
 ## 1. Kickoff
 
