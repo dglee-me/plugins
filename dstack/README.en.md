@@ -22,26 +22,23 @@ The first run starts with setup (step 0). It finds the AI tools on this machine 
 
 ## Steps
 
-Steps marked ⏸ stop at the end and wait for you. `/dstack:all` runs steps 1–8 in order, and step 0 (setup) first only when there is no config. Each step can also run alone.
+Steps marked ⏸ stop at the end and wait for you. `/dstack:all` runs steps 1–5 in order, and step 0 (setup) first only when there is no config. Each step can also run alone.
 
-Steps 3–7 run at the scale chosen in step 2. Saying it ("깊게 해줘") skips the question.
+Steps 2–4 run at the scale chosen in step 2. Saying it ("깊게 해줘") skips the question.
 
 | Scale | When | Calls |
 |---|---|---|
-| 기본 (basic) | Most features. One participant covers every perspective as a checklist. | about 7–8 |
-| 깊게 (deep) | Hard-to-undo work such as security, permissions, payment or data structure. One participant per role (up to 4). | about 13–22 |
+| 기본 (basic) | Most features. One participant covers every perspective as a checklist. | about 6–7 |
+| 깊게 (deep) | Hard-to-undo work such as security, permissions, payment or data structure. One participant per role (up to 4). | about 11–20 |
 
 | Step | Command | What it does |
 |---|---|---|
 | 0. Setup ⏸ | `/dstack:setup` | Picks AI tools, models and pane tool. Runs on its own when there is no config. |
 | 1. Kickoff | (automatic) | Reads project instructions, memory, the tech stack and `git status`. |
-| 2. Requirements ⏸ | `/dstack:require` | Numbers requirements and acceptance criteria (conditions for done), sets perspectives by screen and security, and picks the scale. |
-| 3. Design debate ⏸ | `/dstack:architect` | Basic: one participant designs with a section per perspective. Deep: each role drafts, then only disagreements are argued again. You decide item by item from a comparison table. |
-| 4. Approval | `/dstack:approve` | The core role (designer for screens, CSO for security, CTO otherwise) judges the design. It is revised until nothing blocks (up to 5 rounds). |
-| 5. Build | `/dstack:build` | The implementer builds the design, and stops to report instead of deviating. |
-| 6. Review | `/dstack:review` | Basic: one reviewer per review model. Deep: one per role. QA checks the requirements and lists test cases. |
-| 7. Refactor review | `/dstack:refactor` | The developer looks for patches, branching sprawl and design patterns. |
-| 8. Test | `/dstack:test` | Runs e2e in production mode. Security features always get IDOR cases. |
+| 2. Requirements, design, approval ⏸ | `/dstack:architect` | Numbers requirements and acceptance criteria (conditions for done), lists what each added element is for (as a text wireframe first for screen features), and picks the scale. Basic: one participant designs with a section per perspective. Deep: each role drafts, then only disagreements are argued again. You decide item by item from a comparison table, then the core role (designer for screens, CSO for security, CTO otherwise) judges it until nothing blocks (up to 5 rounds). Delegating the decisions does not skip the judging. |
+| 3. Build | `/dstack:build` | The implementer builds the design, and stops to report instead of deviating. |
+| 4. Review | `/dstack:review` | Reviews the built code. Basic: one reviewer per review model. Deep: one per role. The developer covers refactoring, QA checks the requirements and lists test cases. "리팩토링할 거 있어?" runs the developer alone. Design questions go back to step 2. |
+| 5. Test | `/dstack:test` | Runs e2e in production mode. Security features always get IDOR cases. |
 
 | Other commands | What it does |
 |---|---|
@@ -64,5 +61,5 @@ dstack/
 ├── .claude-plugin/plugin.json
 ├── references/common.md     criteria, working style, agent calls, roster, scale, kickoff
 ├── agents/                  8 role files
-└── skills/                  setup, all, require, architect, approve, build, review, refactor, test, quick, learn
+└── skills/                  setup, all, architect, build, review, test, quick, learn
 ```

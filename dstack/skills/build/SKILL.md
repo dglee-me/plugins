@@ -1,11 +1,11 @@
 ---
 name: build
-description: "dstack step 5. Implement the approved design through implementer agents on the 구현 tier, checking each result against the design."
+description: "dstack step 3. Implement the approved design through implementer agents on the 구현 tier, checking each result against the design."
 disable-model-invocation: true
 argument-hint: "구현할 확정 설계안 위치나 내용을 알려주세요. (e.g. 승인된 설계대로 구현해줘.)"
 ---
 
-# 5. Build
+# 3. Build
 
 Input: $ARGUMENTS
 

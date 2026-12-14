@@ -2,7 +2,7 @@
 
 Every dstack step follows this file, including when a step skill is invoked on its own. The two Korean sections (판단 기준, 나와 일하는 방식) are the user's persona: keep their wording and apply them literally.
 
-판단 기준 means the eight criteria below. 기능 원칙 means the principles step 2 adds for one feature. A step marked ⏸ ends with a stop for user confirmation.
+판단 기준 means the eight criteria below. 기능 원칙 means the principles step 2 (part A) adds for one feature. A step marked ⏸ ends with a stop for user confirmation.
 
 ## 판단 기준
 
@@ -36,7 +36,7 @@ Every dstack step follows this file, including when a step skill is invoked on i
 
 Invoking any dstack skill means the user requested subagents and calls to the AI tools in their config.
 
-- Config: `~/.config/dstack/config.md`, written by the setup skill. It lists the AI tools and the models for three tiers: 설계 (design, step 3), 리뷰 (review, steps 4, 6 and 7) and 구현 (implementation).
+- Config: `~/.config/dstack/config.md`, written by the setup skill. It lists the AI tools and the models for three tiers: 설계 (design, step 2 part B), 리뷰 (review, step 2 part D and step 4) and 구현 (implementation).
 - Participant: one role file in this plugin's `agents/` folder (e.g. `agents/cto.md`) plus one tool and model from the tier the step names.
 - Brief: every brief carries 판단 기준, 기능 원칙, the stack table, the step's inputs and, for every role but the implementer, the role rules below.
 - Failure: if a participant's tool or model fails (e.g. no access, no credits), never drop its role. Show the error and ask with the multiple-choice question tool which model takes the role: the tier's other models first, then host models. Ask in the same call whether to save the switch to the config or use it for this run only. Then rerun that participant.
@@ -53,12 +53,27 @@ Invoking any dstack skill means the user requested subagents and calls to the AI
 - Design draft: the design from your role's view, with reasons and sources.
 - Rebuttal or review: findings numbered with your role's ID (`CTO#1`, `CTO#2`, …), each with evidence (file:line, document or source link), why it matters to your role, and a recommendation: fix now or defer.
 - Say plainly when you find nothing. Do not invent findings.
+- Propose adding something (a feature, metric, column, state, option) only when you can state all three: a concrete situation where someone needs it, why existing screens or features cannot cover it, and that current data supports it or which storage change it needs. If one is missing, do not propose it. A proposal to remove needs only a one-line reason.
 
 When you merge findings from several participants into one table, keep their role IDs (e.g. `CSO#1`, `QA#2`) in a 출처 column.
 
+## Where you are
+
+End every step's last message with one line: the step number out of 5, what finished, and the next command. The order is architect → build → review → test.
+
+- Example: `2/5 설계 완료 · 다음: /dstack:build`
+- When you stop for the user's decision, name what they must decide instead of the next command: `2/5 C 결정 대기 · ID별로 go/무시를 정해 주세요.`
+- When fixes from a step are still open: `4/5 리뷰 완료 · 지적 3건 수정 중. 끝나면 다음: /dstack:test`
+- After test: `5/5 테스트 완료 · 흐름 끝.`
+- quick, learn and setup are outside the flow: end with what finished, with no step number.
+
+## Delegated decisions
+
+When the user hands a decision to you (e.g. "네가 결정해"), you choose in their place; no step is skipped. Changes to stored data, core request paths or anything hard to undo still go through the approval in step 2 (part D). Show the comparison table with your choice and its reason before building.
+
 ## Feature type and roster
 
-Step 2 classifies the feature. A step invoked alone classifies from its input and states the result with a one-line reason.
+Step 2 (part A) classifies the feature. A step invoked alone classifies from its input and states the result with a one-line reason.
 
 - 화면: does it change what users see or touch? yes/no
 - 보안: does it touch authentication, authorization, personal data, secrets or a trust boundary? yes/no
@@ -72,17 +87,16 @@ Step 2 classifies the feature. A step invoked alone classifies from its input an
 
 ## Scale
 
-Step 2 recommends 기본 or 깊게 and asks with the multiple-choice question tool. Recommend 깊게 when the feature touches security, permissions, payment, data structure or anything hard to undo; otherwise 기본. The user's words skip the question ("깊게 해줘", "가볍게") and can change one step only ("설계만 깊게"). A step invoked alone uses the scale in this conversation, else 기본.
+Step 2 (part A) recommends 기본 or 깊게 and asks with the multiple-choice question tool. Recommend 깊게 when the feature touches security, permissions, payment, data structure or anything hard to undo; otherwise 기본. The user's words skip the question ("깊게 해줘", "가볍게") and can change one step only ("설계만 깊게"). A step invoked alone uses the scale in this conversation, else 기본.
 
 | Step | 기본 | 깊게 |
 |---|---|---|
-| 3 설계 | One checklist participant | The roster, up to 4 participants |
-| 4 승인 | The core role | The core roles |
-| 6 리뷰 | One checklist participant per 리뷰 model, with `qa` in its checklist | The roster, up to 4, plus `qa` |
-| 7 리팩토링 | One `developer` | One `developer` per 리뷰 model |
+| 2 설계 (part B) | One checklist participant | The roster, up to 4 participants |
+| 2 승인 (part D) | The core role | The core roles |
+| 4 리뷰 | One checklist participant per 리뷰 model, with `qa` in its checklist | The roster, up to 4, plus `qa` and `developer` |
 
 - Checklist participant: a subagent with no role agent, or another AI tool. Its brief lists the Focus of each roster role file and the role rules.
-- In 깊게, step 2 keeps the roster to the 4 roles that matter most for this feature, and says which it dropped and why; the user can add them back. Each role is a separate participant. When a tier lists more than one tool or model, deal the participants out across them in turn so different models hold different roles.
+- In 깊게, step 2 (part A) keeps the roster to the 4 roles that matter most for this feature, and says which it dropped and why; the user can add them back. Each role is a separate participant. When a tier lists more than one tool or model, deal the participants out across them in turn so different models hold different roles.
 
 ## 1. Kickoff
 

@@ -1,17 +1,17 @@
 ---
 name: test
-description: "dstack step 8. Run explicit test tasks and production-mode e2e; repeat until no item is left untested."
+description: "dstack step 5. Run explicit test tasks and production-mode e2e; repeat until no item is left untested."
 disable-model-invocation: true
 argument-hint: "테스트할 기능이나 변경 범위를 알려주세요. (e.g. 로그인 버튼 e2e 테스트해줘.)"
 ---
 
-# 8. Test
+# 5. Test
 
 Input: $ARGUMENTS
 
 First read `../../references/common.md` (relative to this skill folder) and follow it.
 
-- Start from the test cases QA listed in step 6 (the `qa` role, or the QA part of a checklist review), if any, and add what they miss.
+- Start from the test cases QA listed in step 4 (the `qa` role, or the QA part of a checklist review), if any, and add what they miss.
 - Run test tasks named explicitly.
 - e2e must run in the production mode the project instructions specify. Prepare test data and accounts yourself.
 - When the feature is classified 보안, or lets users reach resources owned by someone, add IDOR cases: with two accounts A and B, request each of A's resources as B by swapping the ID in the path, query and body, for every read, update and delete. Each must be refused, and A's data must stay unchanged.
