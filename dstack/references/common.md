@@ -38,12 +38,19 @@ Invoking any dstack skill means the user requested subagents and calls to the AI
 
 - Config: `~/.config/dstack/config.md`, written by the setup skill. It lists the AI tools and the models for three tiers: 설계 (design, step 2 part B), 리뷰 (review, step 2 part D and step 4) and 구현 (implementation).
 - Participant: one role file in this plugin's `agents/` folder (e.g. `agents/cto.md`) plus one tool and model from the tier the step names.
-- Brief: every brief carries 판단 기준, 기능 원칙, the stack table, the step's inputs and, for every role but the implementer, the role rules below.
+- Brief: every brief carries 판단 기준, 기능 원칙, the stack table, `verify.md` when it exists, the step's inputs and, for every role but the implementer, the role rules below.
 - Failure: if a participant's tool or model fails (e.g. no access, no credits), never drop its role. Show the error and ask with the multiple-choice question tool which model takes the role: the tier's other models first, then host models. Ask in the same call whether to save the switch to the config or use it for this run only. Then rerun that participant.
 - Code changes: in every step, code is written by the `implementer` role on the 구현 tier. The AI running the step orchestrates and does not write code itself. The quick skill is the one exception.
 - Host tool (the AI running this skill): call a subagent with the role's agent (e.g. `dstack:cto`) and the tier's model. For `inherit`, pass no model, so it runs on the session's model.
 - The user's words for this run win over the config, for this run only: e.g. "herdr로 codex랑 claude한테 리뷰 받아줘" runs those reviewers in herdr panes.
 - Other AI tools, when a tier names one or the user asks for one: launch them in a herdr right pane or a tmux split by the Panes setting, or in the background with no pane tool. Write each brief to a file in the scratchpad, starting with the role file's body, and collect results as files.
+
+## Project files
+
+dstack keeps two files per project in `~/.config/dstack/projects/<repo>/`, where `<repo>` is the folder name of the main checkout, the parent of `git rev-parse --git-common-dir`, so every worktree shares it (the current folder outside git). Never in the project itself.
+
+- `<feature>.md`, the feature notes: requirements and acceptance criteria with their checks, what must not change, 기능 원칙, decided IDs with reasons, where the judging checks live, rejected options, failed attempts, open items and the next step. `<feature>` is a short kebab-case name step 2 (part A) sets. Each step updates it when it ends or stops for the user. A new session or a compacted conversation picks up from this file.
+- `verify.md`, how to verify this project: the run command in production mode, seed data, test accounts, and the URLs or commands that reach each screen or state directly. build, quick and test use it, and add what they had to find out themselves.
 
 ## Role rules
 
@@ -103,9 +110,9 @@ Step 2 (part A) recommends 기본 or 깊게 and asks with the multiple-choice qu
 Do this once when a step skill starts. Skip it if already done in this conversation.
 
 - If `~/.config/dstack/config.md` does not exist, run step 0 Setup (`skills/setup/SKILL.md` in this plugin) first, then continue. Otherwise read it.
-- If `~/.config/dstack/rules.md` exists, read it. These are this user's own rules from the learn skill: they add to the rules in this file and win where the two conflict.
+- If `~/.config/dstack/rules.md` exists, read it. These are this user's own rules from the learn skill: they add to the rules in this file and win where the two conflict. Skip the rules listed under `## Removed` there.
 - Read the project instructions (CLAUDE.md), memory, and wiki or docs if present. Take facts such as production environment, scale and security requirements from here.
 - Detect the tech stack from the code, never from assumptions: read manifest and config files (e.g. package.json, build.gradle, pyproject.toml) and the lockfile. Note language and version, frameworks, package manager, and the build, lint, test and run commands. In a monorepo, do this per module the work touches. Where project instructions state these, they win. Show the result in a short table.
 - Search memory for related decisions, rejections and deferrals.
 - Check existing changes with `git status`.
-- If earlier step outputs (requirements, 기능 원칙, agreed design) are not in this conversation or the scratchpad, ask the user for them or for their location.
+- Read `verify.md` and the feature notes for this work (Project files). If several feature notes could match, ask which. If earlier step outputs (requirements, 기능 원칙, agreed design) are in neither this conversation nor the notes, ask the user for them or for their location.

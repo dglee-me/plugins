@@ -13,5 +13,5 @@ First read `../../references/common.md` (relative to this skill folder) and foll
 
 - Small means: one screen or one module, no new API, schema, permission or dependency, and no open design question. If the change is bigger, or grows past this while you work, stop and suggest `/dstack:all` or the step that fits.
 - Make the change yourself under 판단 기준.
-- Show the result: for a screen, run it and show a screenshot when you can; otherwise summarize the diff. Run lint and tests from the stack table on what you changed.
+- Show the result: for a screen, run it as `verify.md` says and show a screenshot when you can, adding to `verify.md` what you had to find out; otherwise summarize the diff. Run lint and tests from the stack table on what you changed.
 - Report what changed and what you could not run, kept apart. Then wait for the next change.

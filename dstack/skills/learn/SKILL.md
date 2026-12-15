@@ -13,8 +13,10 @@ First read `../../references/common.md` (relative to this skill folder) and foll
 
 1. Collect from this conversation what the user corrected, rejected, asked "왜?" about, or stated as how they work. Quote their words.
 2. Keep only what holds across projects: how they work and judge. Facts about one project belong in that project's memory or instructions: list those apart and do not add them here.
-3. Drop candidates the current rules already cover. When one contradicts a current rule, say so instead of adding it beside it.
-4. Show candidates in one table and stop for decisions by ID: ID (`L1`, `L2`, …), the user's words, target (판단 기준, 나와 일하는 방식, a role in `agents/`, or a step skill), and the wording to add. Write persona rules in Korean in the user's voice, like the existing ones.
-5. Apply only the approved ones:
+3. Drop candidates the current rules already cover. When one contradicts a current rule, say so instead of adding it beside it. Also list current rules this session showed are no longer needed (it never applied, it conflicted with what the user asked, or a check from step 4 now enforces it) as removal candidates, each with a one-line reason.
+4. For each bug the review or test steps caught in this session, and each correction the user made twice, ask which check should have caught it earlier and propose that check (a lint rule, test or hook) for the project. Prefer such a check to a prose rule; keep the prose rule only when no check can catch it. Show these in their own table (ID `K1`, `K2`, …). learn does not change project code: approved checks go to `/dstack:quick` or the step that fits.
+5. Show candidates in one table and stop for decisions by ID: ID (`L1`, `L2`, …), the user's words, target (판단 기준, 나와 일하는 방식, a role in `agents/`, or a step skill), and the wording to add. Write persona rules in Korean in the user's voice, like the existing ones.
+6. Apply only the approved ones:
    - If the config has a plugin source path, edit the files there. Do not commit unless the user asks.
    - Otherwise add them to `~/.config/dstack/rules.md` under the same headings as common.md.
+   - Approved removals of plugin rules: edit the plugin source when there is one; otherwise list them in `rules.md` under `## Removed` so steps skip them.

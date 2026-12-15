@@ -26,24 +26,33 @@ Steps marked ⏸ stop at the end and wait for you. `/dstack:all` runs steps 1–
 
 Steps 2–4 run at the scale chosen in step 2. Saying it ("깊게 해줘") skips the question.
 
-| Scale | When | Calls |
+| Scale | When | Calls (more for each extra judging or review round) |
 |---|---|---|
-| 기본 (basic) | Most features. One participant covers every perspective as a checklist. | about 6–7 |
-| 깊게 (deep) | Hard-to-undo work such as security, permissions, payment or data structure. One participant per role (up to 4). | about 11–20 |
+| 기본 (basic) | Most features. One participant covers every perspective as a checklist. | about 8–9 |
+| 깊게 (deep) | Hard-to-undo work such as security, permissions, payment or data structure. One participant per role (up to 4). | about 13–22 |
 
 | Step | Command | What it does |
 |---|---|---|
 | 0. Setup ⏸ | `/dstack:setup` | Picks AI tools, models and pane tool. Runs on its own when there is no config. |
-| 1. Kickoff | (automatic) | Reads project instructions, memory, the tech stack and `git status`. |
-| 2. Requirements, design, approval ⏸ | `/dstack:architect` | Numbers requirements and acceptance criteria (conditions for done), lists what each added element is for (as a text wireframe first for screen features), and picks the scale. Basic: one participant designs with a section per perspective. Deep: each role drafts, then only disagreements are argued again. You decide item by item from a comparison table, then the core role (designer for screens, CSO for security, CTO otherwise) judges it until nothing blocks (up to 5 rounds). Delegating the decisions does not skip the judging. |
-| 3. Build | `/dstack:build` | The implementer builds the design, and stops to report instead of deviating. |
-| 4. Review | `/dstack:review` | Reviews the built code. Basic: one reviewer per review model. Deep: one per role. The developer covers refactoring, QA checks the requirements and lists test cases. "리팩토링할 거 있어?" runs the developer alone. Design questions go back to step 2. |
-| 5. Test | `/dstack:test` | Runs e2e in production mode. Security features always get IDOR cases. |
+| 1. Kickoff | (automatic) | Reads project instructions, memory, the tech stack, `git status` and the project files (feature notes, `verify.md`). |
+| 2. Requirements, design, approval ⏸ | `/dstack:architect` | Numbers requirements and acceptance criteria (conditions for done) with how each is checked and what must not change, lists what each added element is for (as a text wireframe first for screen features), and picks the scale. Basic: one participant designs with a section per perspective. Deep: each role drafts, then only disagreements are argued again. You decide item by item from a comparison table, then the core role (designer for screens, CSO for security, CTO otherwise) judges it until nothing blocks (up to 3 rounds, then it asks whether to rethink the approach). Delegating the decisions does not skip the judging. |
+| 3. Build | `/dstack:build` | Turns the acceptance checks into tests first, then the implementer builds the design. The implementer cannot edit those judging tests, and stops to report instead of deviating. |
+| 4. Review | `/dstack:review` | Reviews the built code. Basic: one reviewer per review model. Deep: one per role. The developer covers refactoring, QA checks the requirements and lists test cases. "리팩토링할 거 있어?" runs the developer alone. Only findings a fresh agent reproduces reach you. Up to 3 rounds. Design questions go back to step 2. |
+| 5. Test | `/dstack:test` | Runs e2e in production mode with the run command, seed data and test accounts in `verify.md`. Security features always get IDOR cases. |
 
 | Other commands | What it does |
 |---|---|
 | `/dstack:quick` | Makes a small change right away and shows the result. Stops and suggests the full flow when the change grows. |
-| `/dstack:learn` | Turns the corrections from a session into rules for all your projects. Only approved ones are added, to your own rules (`~/.config/dstack/rules.md`). |
+| `/dstack:learn` | Turns the corrections from a session into rules for all your projects. Only approved ones are added, to your own rules (`~/.config/dstack/rules.md`). Caught bugs become proposed checks (lint, tests), and rules no longer needed become removal candidates. |
+
+## Project files
+
+dstack keeps two files per project in `~/.config/dstack/projects/<repo name>/`, never in the project folder. Worktrees share the same folder.
+
+| File | Contents |
+|---|---|
+| `<feature>.md` | Feature notes: requirements, acceptance criteria and their checks, decisions with reasons, rejected options, failed attempts, next step. Updated by every step, so a new session can pick up. |
+| `verify.md` | How to verify: run command, seed data, test accounts, URLs that reach each screen state. Shared by build, quick and test. |
 
 ## More
 
