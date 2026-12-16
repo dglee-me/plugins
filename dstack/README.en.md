@@ -36,8 +36,8 @@ Steps 2–4 run at the scale chosen in step 2. Saying it ("깊게 해줘") skips
 | 0. Setup ⏸ | `/dstack:setup` | Picks AI tools, models and pane tool. Runs on its own when there is no config. |
 | 1. Kickoff | (automatic) | Reads project instructions, memory, the tech stack, `git status` and the project files (feature notes, `verify.md`). |
 | 2. Requirements, design, approval ⏸ | `/dstack:architect` | Numbers requirements and acceptance criteria (conditions for done) with how each is checked and what must not change, lists what each added element is for (as a text wireframe first for screen features), and picks the scale. Basic: one participant designs with a section per perspective. Deep: each role drafts, then only disagreements are argued again. You decide item by item from a comparison table, then the core role (designer for screens, CSO for security, CTO otherwise) judges it until nothing blocks (up to 3 rounds, then it asks whether to rethink the approach). Delegating the decisions does not skip the judging. |
-| 3. Build | `/dstack:build` | Turns the acceptance checks into tests first, then the implementer builds the design. The implementer cannot edit those judging tests, and stops to report instead of deviating. |
-| 4. Review | `/dstack:review` | Reviews the built code. Basic: one reviewer per review model. Deep: one per role. The developer covers refactoring, QA checks the requirements and lists test cases. "리팩토링할 거 있어?" runs the developer alone. Only findings a fresh agent reproduces reach you. Up to 3 rounds. Design questions go back to step 2. |
+| 3. Build | `/dstack:build` | An implementer that does not build the feature first turns the acceptance checks into tests, then other implementers build the design. The implementer cannot edit those judging tests, and stops to report instead of deviating. |
+| 4. Review | `/dstack:review` | Reviews the built code. Basic: one reviewer per review model. Deep: one per role. The developer covers refactoring, QA checks the requirements and lists test cases. "리팩토링할 거 있어?" runs the developer alone. Bug findings reach you only when a fresh agent reproduces them; judgment findings such as design or security come with their evidence. Up to 3 rounds. Design questions go back to step 2. |
 | 5. Test | `/dstack:test` | Runs e2e in production mode with the run command, seed data and test accounts in `verify.md`. Security features always get IDOR cases. |
 
 | Other commands | What it does |
@@ -47,12 +47,12 @@ Steps 2–4 run at the scale chosen in step 2. Saying it ("깊게 해줘") skips
 
 ## Project files
 
-dstack keeps two files per project in `~/.config/dstack/projects/<repo name>/`, never in the project folder. Worktrees share the same folder.
+dstack keeps two files per project in `~/.config/dstack/projects/<repo name>-<hash>/`, never in the project folder. The hash comes from the repo path, so repos with the same name do not collide. Worktrees share the same folder.
 
 | File | Contents |
 |---|---|
-| `<feature>.md` | Feature notes: requirements, acceptance criteria and their checks, decisions with reasons, rejected options, failed attempts, next step. Updated by every step, so a new session can pick up. |
-| `verify.md` | How to verify: run command, seed data, test accounts, URLs that reach each screen state. Shared by build, quick and test. |
+| `<feature>.md` | Feature notes: status (in progress, done, dropped), the starting commit and changes, requirements, acceptance criteria and their checks, decisions with reasons, rejected options, failed attempts, next step. Updated by every step, so a new session can pick up. |
+| `verify.md` | How to verify: run command, seed data, test accounts, URLs that reach each screen state. Shared by build, quick and test. Holds no secret values, only where each comes from (e.g. an environment variable name). Describes a test environment in production mode, never the real production system. |
 
 ## More
 

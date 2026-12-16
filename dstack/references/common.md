@@ -38,7 +38,8 @@ Invoking any dstack skill means the user requested subagents and calls to the AI
 
 - Config: `~/.config/dstack/config.md`, written by the setup skill. It lists the AI tools and the models for three tiers: 설계 (design, step 2 part B), 리뷰 (review, step 2 part D and step 4) and 구현 (implementation).
 - Participant: one role file in this plugin's `agents/` folder (e.g. `agents/cto.md`) plus one tool and model from the tier the step names.
-- Brief: every brief carries 판단 기준, 기능 원칙, the stack table, `verify.md` when it exists, the step's inputs and, for every role but the implementer, the role rules below.
+- Brief: every brief carries 판단 기준, 기능 원칙, the stack table, the step's inputs and, for every role but the implementer, the role rules below. Only briefs for participants that run the code (implementers, and test runs) also carry `verify.md`.
+- Later rounds (step 2 part D, step 4): send only the blocking findings, their fixes and the diff since the last round, and only to the participants who raised them. Not the whole design or change again.
 - Failure: if a participant's tool or model fails (e.g. no access, no credits), never drop its role. Show the error and ask with the multiple-choice question tool which model takes the role: the tier's other models first, then host models. Ask in the same call whether to save the switch to the config or use it for this run only. Then rerun that participant.
 - Code changes: in every step, code is written by the `implementer` role on the 구현 tier. The AI running the step orchestrates and does not write code itself. The quick skill is the one exception.
 - Host tool (the AI running this skill): call a subagent with the role's agent (e.g. `dstack:cto`) and the tier's model. For `inherit`, pass no model, so it runs on the session's model.
@@ -47,10 +48,12 @@ Invoking any dstack skill means the user requested subagents and calls to the AI
 
 ## Project files
 
-dstack keeps two files per project in `~/.config/dstack/projects/<repo>/`, where `<repo>` is the folder name of the main checkout, the parent of `git rev-parse --git-common-dir`, so every worktree shares it (the current folder outside git). Never in the project itself.
+dstack keeps two files per project in `~/.config/dstack/projects/<repo>-<hash>/`. The main checkout is the parent of `git rev-parse --git-common-dir`, so every worktree shares it (the current folder outside git). `<repo>` is its folder name and `<hash>` the first 6 hex characters of the SHA-1 of its absolute path, so two repos with the same folder name do not collide. Never in the project itself.
 
-- `<feature>.md`, the feature notes: requirements and acceptance criteria with their checks, what must not change, 기능 원칙, decided IDs with reasons, where the judging checks live, rejected options, failed attempts, open items and the next step. `<feature>` is a short kebab-case name step 2 (part A) sets. Each step updates it when it ends or stops for the user. A new session or a compacted conversation picks up from this file.
+- `<feature>.md`, the feature notes: status (진행 중, 완료 or 폐기), the base commit and the `git status` when the work started, requirements and acceptance criteria with their checks, what must not change, 기능 원칙, decided IDs with reasons, where the judging checks live, rejected options, failed attempts, open items and the next step. `<feature>` is a short kebab-case name step 2 (part A) sets. Each step updates it when it ends or stops for the user. A new session or a compacted conversation picks up from this file.
 - `verify.md`, how to verify this project: the run command in production mode, seed data, test accounts, and the URLs or commands that reach each screen or state directly. build, quick and test use it, and add what they had to find out themselves.
+  - Never write a secret value (password, token, key) in it. Write where each comes from instead: an environment variable name or a secret store path. The file then holds no secret and can go into any brief, including files for other AI tools.
+  - It describes a test environment run in production mode, never the real production system. Seed data and test accounts go only there.
 
 ## Role rules
 

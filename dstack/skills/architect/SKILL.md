@@ -17,7 +17,7 @@ If the input is a finished design to approve, go straight to part D.
 
 Skip any item already settled in this conversation, and ask the rest in one stop.
 
-- List requirements and acceptance criteria, numbered. For each criterion, write how it will be checked: a command, test or screen state, and the evidence that shows it is met. Also list what must not change (existing behavior, data, APIs).
+- List requirements and acceptance criteria, numbered. For each criterion, write how it will be checked: a command, test or screen state, and the evidence that shows it is met. Mark each check 자동 (a test or script decides it) or 수동 (a person or screenshot decides it); a 수동 check needs a one-line reason why no command can decide it. Also list what must not change (existing behavior, data, APIs).
 - Name the feature notes file (Project files in common.md).
 - Agree on 기능 원칙: principles specific to this feature, on top of 판단 기준. Also agree on the rule: if 판단 기준 and 기능 원칙 cannot all be met, stop and tell the user.
 - List every element the feature would add (screen element, column, state, option, code path). For each, write who uses it, when, and what they decide with it, and what goes wrong without it. Search the codebase for something that already does it (판단 기준 2).

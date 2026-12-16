@@ -15,7 +15,8 @@ First read `../../references/common.md` (relative to this skill folder) and foll
 - A question about what to build (is it needed, can it go) is a design question: take it to step 2 (`/dstack:architect`) instead.
 - Review on the 리뷰 tier at the scale set in step 2 ("Scale" in common.md), with the roster and extra perspectives agreed there. When invoked alone, use the perspectives in the input; if none, classify the change as in "Feature type and roster" of common.md. A request for refactoring only ("리팩토링할 거 있어?") runs the `developer` role alone.
 - The `developer` role is always in, and covers optimization and refactoring.
-- Before the findings go to the user, give them to one fresh subagent on the 리뷰 tier that did not write them, with the code but not the reviewers' reasoning. It reproduces or disproves each one. Only reproduced findings go into the decision table; list disproved ones apart with the reason.
+- Label each finding 결함 (a bug or wrong behavior that a run can show) or 판단 (design, security, maintainability, a timing-dependent race).
+- A 결함 finding that already comes with a failing run (command and output) counts as reproduced. Before the findings go to the user, give the remaining 결함 findings, all in one brief, to one fresh subagent on the 리뷰 tier that did not write them, with the code but not the reviewers' reasoning. It reproduces or disproves each one. With none left, skip this call. Only reproduced 결함 findings go into the decision table; list disproved ones apart with the reason. 판단 findings go into the table with their evidence, marked 미재현.
 - Code changed in this work: fix what is decided. Existing code: only propose.
-- Review the fixes again, up to 3 rounds. If round 3 still finds blocking items, stop and ask the user whether to rethink the approach instead of fixing again.
+- Review the fixes again, up to 3 rounds. New findings in a later round go to the user for decisions by ID, like the first round. If round 3 still finds blocking items, stop and ask the user whether to rethink the approach instead of fixing again.
 - Be critical. The bar: "내놓고 욕먹지 않을 수준".
