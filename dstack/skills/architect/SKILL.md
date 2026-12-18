@@ -33,6 +33,7 @@ Skip any item already settled in this conversation, and ask the rest in one stop
 - Put the element list, and the agreed sketch when there is one, in every brief as open questions, never as conclusions: do not state a premise such as "this must be exact" for participants to build on.
 - Participants challenge each element before designing it. An element nobody can justify in one line is dropped, not designed.
 - Compare on 판단 기준 4 and 7, with sources, and note which role raised each point.
+- When the design adds a stage or a temporary mechanism for safety (a trial run, shadow mode, a flag), state what it costs to build and run (code, duration), and put the option of checking by code and applying directly beside it.
 
 ## C. Decision ⏸
 

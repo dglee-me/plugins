@@ -14,5 +14,7 @@ First read `../../references/common.md` (relative to this skill folder) and foll
 - Delegate the implementation to the `implementer` role (Agent calls in common.md).
 - First, have an implementer that will not build the feature turn each 자동 check from step 1 into a test or script. These are the judging checks. Then brief separate implementers for the feature. A check that cannot be made 자동 after all goes back to the user before it becomes 수동.
 - Brief each implementer with the agreed design, the decided items by ID and the files to touch. Split the work across several implementers only when their files do not overlap.
+- Before calling an implementer, check that its brief file exists. Tell the implementer to change nothing and report if it cannot read the brief.
+- When the user changes direction while an implementer runs, stop that implementer first, then check the files it already changed and restore them.
 - Bring any deviation an implementer reports to the user.
 - Check each result against the design before moving on, and send mismatches back to the implementer.
