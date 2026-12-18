@@ -9,7 +9,7 @@ argument-hint: "따로 짚고 싶은 지적이 있으면 알려주세요. (e.g. 
 
 Input: $ARGUMENTS
 
-First read `../../references/common.md` (relative to this skill folder) and follow its 판단 기준 and 나와 일하는 방식. Skip step 1 Kickoff except reading the config and `~/.config/dstack/rules.md`.
+First read `../../references/common.md` (relative to this skill folder) and follow its 판단 기준 and 나와 일하는 방식. Skip Kickoff except reading the config and `~/.config/dstack/rules.md`.
 
 1. Collect from this conversation what the user corrected, rejected, asked "왜?" about, or stated as how they work. Quote their words.
 2. Keep only what holds across projects: how they work and judge. Facts about one project belong in that project's memory or instructions: list those apart and do not add them here.

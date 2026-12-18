@@ -1,11 +1,11 @@
 ---
 name: architect
-description: "dstack step 2. Agree requirements and scale, draft the design (one checklist participant, or a role debate), let the user decide item by item, then get it judged by the core role until GO."
+description: "dstack step 1. Agree requirements and scale, draft the design (one checklist participant, or a role debate), let the user decide item by item, then get it judged by the core role until GO."
 disable-model-invocation: true
 argument-hint: "만들려는 기능이나 설계안을 알려주세요. (e.g. 로그인 버튼 설계해줘. / scratchpad/design.md 승인받아줘.)"
 ---
 
-# 2. Requirements, design, decision and approval ⏸
+# 1. Requirements, design, decision and approval ⏸
 
 Input: $ARGUMENTS
 

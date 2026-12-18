@@ -2,7 +2,7 @@
 
 Every dstack step follows this file, including when a step skill is invoked on its own. The two Korean sections (판단 기준, 나와 일하는 방식) are the user's persona: keep their wording and apply them literally.
 
-판단 기준 means the eight criteria below. 기능 원칙 means the principles step 2 (part A) adds for one feature. A step marked ⏸ ends with a stop for user confirmation.
+판단 기준 means the eight criteria below. 기능 원칙 means the principles step 1 (part A) adds for one feature. A step marked ⏸ ends with a stop for user confirmation.
 
 ## 판단 기준
 
@@ -36,10 +36,10 @@ Every dstack step follows this file, including when a step skill is invoked on i
 
 Invoking any dstack skill means the user requested subagents and calls to the AI tools in their config.
 
-- Config: `~/.config/dstack/config.md`, written by the setup skill. It lists the AI tools and the models for three tiers: 설계 (design, step 2 part B), 리뷰 (review, step 2 part D and step 4) and 구현 (implementation).
+- Config: `~/.config/dstack/config.md`, written by the setup skill. It lists the AI tools and the models for three tiers: 설계 (design, step 1 part B), 리뷰 (review, step 1 part D and step 3) and 구현 (implementation).
 - Participant: one role file in this plugin's `agents/` folder (e.g. `agents/cto.md`) plus one tool and model from the tier the step names.
 - Brief: every brief carries 판단 기준, 기능 원칙, the stack table, the step's inputs and, for every role but the implementer, the role rules below. Only briefs for participants that run the code (implementers, and test runs) also carry `verify.md`.
-- Later rounds (step 2 part D, step 4): send only the blocking findings, their fixes and the diff since the last round, and only to the participants who raised them. Not the whole design or change again.
+- Later rounds (step 1 part D, step 3): send only the blocking findings, their fixes and the diff since the last round, and only to the participants who raised them. Not the whole design or change again.
 - Failure: if a participant's tool or model fails (e.g. no access, no credits), never drop its role. Show the error and ask with the multiple-choice question tool which model takes the role: the tier's other models first, then host models. Ask in the same call whether to save the switch to the config or use it for this run only. Then rerun that participant.
 - Code changes: in every step, code is written by the `implementer` role on the 구현 tier. The AI running the step orchestrates and does not write code itself. The quick skill is the one exception.
 - Host tool (the AI running this skill): call a subagent with the role's agent (e.g. `dstack:cto`) and the tier's model. For `inherit`, pass no model, so it runs on the session's model.
@@ -50,7 +50,7 @@ Invoking any dstack skill means the user requested subagents and calls to the AI
 
 dstack keeps two files per project in `~/.config/dstack/projects/<repo>-<hash>/`. The main checkout is the parent of `git rev-parse --git-common-dir`, so every worktree shares it (the current folder outside git). `<repo>` is its folder name and `<hash>` the first 6 hex characters of the SHA-1 of its absolute path, so two repos with the same folder name do not collide. Never in the project itself.
 
-- `<feature>.md`, the feature notes: status (진행 중, 완료 or 폐기), the base commit and the `git status` when the work started, requirements and acceptance criteria with their checks, what must not change, 기능 원칙, decided IDs with reasons, where the judging checks live, rejected options, failed attempts, open items and the next step. `<feature>` is a short kebab-case name step 2 (part A) sets. Each step updates it when it ends or stops for the user. A new session or a compacted conversation picks up from this file.
+- `<feature>.md`, the feature notes: status (진행 중, 완료 or 폐기), the base commit and the `git status` when the work started, requirements and acceptance criteria with their checks, what must not change, 기능 원칙, decided IDs with reasons, where the judging checks live, rejected options, failed attempts, open items and the next step. `<feature>` is a short kebab-case name step 1 (part A) sets. Each step updates it when it ends or stops for the user. A new session or a compacted conversation picks up from this file.
 - `verify.md`, how to verify this project: the run command in production mode, seed data, test accounts, and the URLs or commands that reach each screen or state directly. build, quick and test use it, and add what they had to find out themselves.
   - Never write a secret value (password, token, key) in it. Write where each comes from instead: an environment variable name or a secret store path. The file then holds no secret and can go into any brief, including files for other AI tools.
   - It describes a test environment run in production mode, never the real production system. Seed data and test accounts go only there.
@@ -69,21 +69,21 @@ When you merge findings from several participants into one table, keep their rol
 
 ## Where you are
 
-End every step's last message with one line: the step number out of 5, what finished, and the next command. The order is architect → build → review → test.
+End every step's last message with one line: the step number out of 4, what finished, and the next command. The order is architect → build → review → test.
 
-- Example: `2/5 설계 완료 · 다음: /dstack:build`
-- When you stop for the user's decision, name what they must decide instead of the next command: `2/5 C 결정 대기 · ID별로 go/무시를 정해 주세요.`
-- When fixes from a step are still open: `4/5 리뷰 완료 · 지적 3건 수정 중. 끝나면 다음: /dstack:test`
-- After test: `5/5 테스트 완료 · 흐름 끝.`
+- Example: `1/4 설계 완료 · 다음: /dstack:build`
+- When you stop for the user's decision, name what they must decide instead of the next command: `1/4 C 결정 대기 · ID별로 go/무시를 정해 주세요.`
+- When fixes from a step are still open: `3/4 리뷰 완료 · 지적 3건 수정 중. 끝나면 다음: /dstack:test`
+- After test: `4/4 테스트 완료 · 흐름 끝.`
 - quick, learn and setup are outside the flow: end with what finished, with no step number.
 
 ## Delegated decisions
 
-When the user hands a decision to you (e.g. "네가 결정해"), you choose in their place; no step is skipped. Changes to stored data, core request paths or anything hard to undo still go through the approval in step 2 (part D). Show the comparison table with your choice and its reason before building.
+When the user hands a decision to you (e.g. "네가 결정해"), you choose in their place; no step is skipped. Changes to stored data, core request paths or anything hard to undo still go through the approval in step 1 (part D). Show the comparison table with your choice and its reason before building.
 
 ## Feature type and roster
 
-Step 2 (part A) classifies the feature. A step invoked alone classifies from its input and states the result with a one-line reason.
+Step 1 (part A) classifies the feature. A step invoked alone classifies from its input and states the result with a one-line reason.
 
 - 화면: does it change what users see or touch? yes/no
 - 보안: does it touch authentication, authorization, personal data, secrets or a trust boundary? yes/no
@@ -97,18 +97,18 @@ Step 2 (part A) classifies the feature. A step invoked alone classifies from its
 
 ## Scale
 
-Step 2 (part A) recommends 기본 or 깊게 and asks with the multiple-choice question tool. Recommend 깊게 when the feature touches security, permissions, payment, data structure or anything hard to undo; otherwise 기본. The user's words skip the question ("깊게 해줘", "가볍게") and can change one step only ("설계만 깊게"). A step invoked alone uses the scale in this conversation, else 기본.
+Step 1 (part A) recommends 기본 or 깊게 and asks with the multiple-choice question tool. Recommend 깊게 when the feature touches security, permissions, payment, data structure or anything hard to undo; otherwise 기본. The user's words skip the question ("깊게 해줘", "가볍게") and can change one step only ("설계만 깊게"). A step invoked alone uses the scale in this conversation, else 기본.
 
 | Step | 기본 | 깊게 |
 |---|---|---|
-| 2 설계 (part B) | One checklist participant | The roster, up to 4 participants |
-| 2 승인 (part D) | The core role | The core roles |
-| 4 리뷰 | One checklist participant per 리뷰 model, with `qa` in its checklist | The roster, up to 4, plus `qa` and `developer` |
+| 1 설계 (part B) | One checklist participant | The roster, up to 4 participants |
+| 1 승인 (part D) | The core role | The core roles |
+| 3 리뷰 | One checklist participant per 리뷰 model, with `qa` in its checklist | The roster, up to 4, plus `qa` and `developer` |
 
 - Checklist participant: a subagent with no role agent, or another AI tool. Its brief lists the Focus of each roster role file and the role rules.
-- In 깊게, step 2 (part A) keeps the roster to the 4 roles that matter most for this feature, and says which it dropped and why; the user can add them back. Each role is a separate participant. When a tier lists more than one tool or model, deal the participants out across them in turn so different models hold different roles.
+- In 깊게, step 1 (part A) keeps the roster to the 4 roles that matter most for this feature, and says which it dropped and why; the user can add them back. Each role is a separate participant. When a tier lists more than one tool or model, deal the participants out across them in turn so different models hold different roles.
 
-## 1. Kickoff
+## Kickoff
 
 Do this once when a step skill starts. Skip it if already done in this conversation.
 

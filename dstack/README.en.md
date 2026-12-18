@@ -22,9 +22,9 @@ The first run starts with setup (step 0). It finds the AI tools on this machine 
 
 ## Steps
 
-Steps marked ⏸ stop at the end and wait for you. `/dstack:all` runs steps 1–5 in order, and step 0 (setup) first only when there is no config. Each step can also run alone.
+Steps marked ⏸ stop at the end and wait for you. `/dstack:all` runs steps 1–4 in order, and step 0 (setup) first only when there is no config. Each step can also run alone.
 
-Steps 2–4 run at the scale chosen in step 2. Saying it ("깊게 해줘") skips the question.
+Steps 1–3 run at the scale chosen in step 1. Saying it ("깊게 해줘") skips the question.
 
 | Scale | When | Calls (more for each extra judging or review round) |
 |---|---|---|
@@ -34,11 +34,11 @@ Steps 2–4 run at the scale chosen in step 2. Saying it ("깊게 해줘") skips
 | Step | Command | What it does |
 |---|---|---|
 | 0. Setup ⏸ | `/dstack:setup` | Picks AI tools, models and pane tool. Runs on its own when there is no config. |
-| 1. Kickoff | (automatic) | Reads project instructions, memory, the tech stack, `git status` and the project files (feature notes, `verify.md`). |
-| 2. Requirements, design, approval ⏸ | `/dstack:architect` | Numbers requirements and acceptance criteria (conditions for done) with how each is checked and what must not change, lists what each added element is for (as a text wireframe first for screen features), and picks the scale. Basic: one participant designs with a section per perspective. Deep: each role drafts, then only disagreements are argued again. You decide item by item from a comparison table, then the core role (designer for screens, CSO for security, CTO otherwise) judges it until nothing blocks (up to 3 rounds, then it asks whether to rethink the approach). Delegating the decisions does not skip the judging. |
-| 3. Build | `/dstack:build` | An implementer that does not build the feature first turns the acceptance checks into tests, then other implementers build the design. The implementer cannot edit those judging tests, and stops to report instead of deviating. |
-| 4. Review | `/dstack:review` | Reviews the built code. Basic: one reviewer per review model. Deep: one per role. The developer covers refactoring, QA checks the requirements and lists test cases. "리팩토링할 거 있어?" runs the developer alone. Bug findings reach you only when a fresh agent reproduces them; judgment findings such as design or security come with their evidence. Up to 3 rounds. Design questions go back to step 2. |
-| 5. Test | `/dstack:test` | Runs e2e in production mode with the run command, seed data and test accounts in `verify.md`. Security features always get IDOR cases. |
+| Kickoff | (automatic, at the start of every step) | Reads project instructions, memory, the tech stack, `git status` and the project files (feature notes, `verify.md`). |
+| 1. Requirements, design, approval ⏸ | `/dstack:architect` | Numbers requirements and acceptance criteria (conditions for done) with how each is checked and what must not change, lists what each added element is for (as a text wireframe first for screen features), and picks the scale. Basic: one participant designs with a section per perspective. Deep: each role drafts, then only disagreements are argued again. You decide item by item from a comparison table, then the core role (designer for screens, CSO for security, CTO otherwise) judges it until nothing blocks (up to 3 rounds, then it asks whether to rethink the approach). Delegating the decisions does not skip the judging. |
+| 2. Build | `/dstack:build` | An implementer that does not build the feature first turns the acceptance checks into tests, then other implementers build the design. The implementer cannot edit those judging tests, and stops to report instead of deviating. |
+| 3. Review | `/dstack:review` | Reviews the built code. Basic: one reviewer per review model. Deep: one per role. The developer covers refactoring, QA checks the requirements and lists test cases. "리팩토링할 거 있어?" runs the developer alone. Bug findings reach you only when a fresh agent reproduces them; judgment findings such as design or security come with their evidence. Up to 3 rounds. Design questions go back to step 1. |
+| 4. Test | `/dstack:test` | Runs e2e in production mode with the run command, seed data and test accounts in `verify.md`. Security features always get IDOR cases. |
 
 | Other commands | What it does |
 |---|---|

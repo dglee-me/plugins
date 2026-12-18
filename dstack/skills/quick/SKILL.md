@@ -9,7 +9,7 @@ argument-hint: "바로 고칠 작은 변경을 알려주세요. (e.g. 시작 화
 
 Input: $ARGUMENTS
 
-First read `../../references/common.md` (relative to this skill folder) and follow it. Run step 1 Kickoff, but skip step 0 Setup: quick calls no other agents.
+First read `../../references/common.md` (relative to this skill folder) and follow it. Run Kickoff, but skip step 0 Setup: quick calls no other agents.
 
 - Small means: one screen or one module, no new API, schema, permission or dependency, and no open design question. If the change is bigger, or grows past this while you work, stop and suggest `/dstack:all` or the step that fits.
 - Make the change yourself under 판단 기준.
