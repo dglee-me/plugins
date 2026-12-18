@@ -11,7 +11,8 @@ Input: $ARGUMENTS
 
 First read `../../references/common.md` (relative to this skill folder) and follow it.
 
-- First run the judging checks from step 2 (their location is in the feature notes), one result per acceptance criterion.
+- First compare each judging check's `git hash-object` with the one recorded in the feature notes. Report any that changed, with its diff, before running it: an edited check no longer proves its criterion.
+- Then run the judging checks from step 2, one result per acceptance criterion.
 - Then run the test cases QA listed in step 3 (the `qa` role, or the QA part of a checklist review), if any, and add what they miss.
 - Run test tasks named explicitly.
 - e2e must run in the production mode the project instructions specify. Run it in a test environment, never against the real production system or its data. Take the run command, seed data, test accounts and state URLs from `verify.md`; prepare what is missing yourself and add it there, with secrets written as where they come from (Project files in common.md).
