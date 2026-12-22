@@ -53,9 +53,14 @@ Invoking any dstack skill means the user requested subagents and calls to the AI
 
 ## Project files
 
-dstack keeps two files per project in `~/.config/dstack/projects/<repo>-<hash>/`. The main checkout is the parent of `git rev-parse --git-common-dir`, so every worktree shares it (the current folder outside git). `<repo>` is its folder name and `<hash>` the first 6 hex characters of the SHA-1 of its absolute path, so two repos with the same folder name do not collide. Never in the project itself.
+dstack keeps these files per project in `~/.config/dstack/projects/<repo>-<hash>/`. The main checkout is the parent of `git rev-parse --git-common-dir`, so every worktree shares it (the current folder outside git). `<repo>` is its folder name and `<hash>` the first 6 hex characters of the SHA-1 of its absolute path, so two repos with the same folder name do not collide. Never in the project itself.
 
-- `<feature>.md`, the feature notes: status (진행 중, 완료 or 폐기), the base commit and the `git status` when the work started, requirements and acceptance criteria with their checks, what must not change, 기능 원칙, decided IDs with reasons, where the judging checks live with the `git hash-object` of each when build ran them, rejected options, failed attempts, open items and the next step. `<feature>` is a short kebab-case name step 1 (part A) sets. Each step updates it when it ends or stops for the user. A new session or a compacted conversation picks up from this file.
+- `<feature>.md`, the feature notes: status (진행 중, 완료 or 폐기), the base commit and the `git status` when the work started, requirements and acceptance criteria with their checks, what must not change, 기능 원칙, the feature type, scale, roster and extra perspectives, decided IDs with reasons, where the judging checks live with the `git hash-object` of each when build ran them, rejected options, failed attempts, the path of the agreed design, the test cases QA listed, open items and the next step. `<feature>` is a short kebab-case name step 1 (part A) sets. Each step updates it when it ends or stops for the user. A new session or a compacted conversation picks up from this file.
+  - It holds the current state only: replace what changed instead of appending. Keep each decided ID, rejected option and failed attempt to one line with its reason, and keep the open work in full.
+  - Never replace the base commit or the starting `git status`. Replace a judging check's hash only when a change the user approved edited that check, and move the old hash to the log.
+  - Anything a later step needs goes in this folder, never only in the scratchpad, which a new session cannot find.
+- `<feature>-design.md`, the agreed design in full, written when step 1 ends.
+- `<feature>-log.md`, the history behind the notes: finished work, past review rounds, measurements and long reasoning. Move them here, never delete them. Kickoff does not read it; search it only when a one-line entry in the notes is not enough.
 - `verify.md`, how to verify this project: the run command in production mode, seed data, test accounts, and the URLs or commands that reach each screen or state directly. build, quick and test use it, and add what they had to find out themselves.
   - Never write a secret value (password, token, key) in it. Write where each comes from instead: an environment variable name or a secret store path. The file then holds no secret and can go into any brief, including files for other AI tools.
   - It describes a test environment run in production mode, never the real production system. Seed data and test accounts go only there.
@@ -79,7 +84,8 @@ End every step's last message with one line: the step number out of 4, what fini
 - Example: `1/4 설계 완료 · 다음: /dstack:build`
 - When you stop for the user's decision, name what they must decide instead of the next command: `1/4 C 결정 대기 · ID별로 go/무시를 정해 주세요.`
 - When fixes from a step are still open: `3/4 리뷰 완료 · 지적 3건 수정 중. 끝나면 다음: /dstack:test`
-- After test: `4/4 테스트 완료 · 흐름 끝.`
+- After test: `4/4 테스트 완료 · 흐름 끝. 다음 기능은 새 세션에서 시작하세요. 이 대화의 지적을 규칙으로 남기려면 먼저 /dstack:learn`
+- When a next step remains and no fixes or decisions are open, update the feature notes and add a second line: `컨텍스트가 150k를 넘었으면 새 세션에서 이어가세요: <next command> <feature>`. In the full flow, show it between steps and keep going without waiting. In build, also show it between batches of implementers, with `/dstack:build <feature>`, but only when none is running and the notes list the finished and remaining batches. Do not suggest a new session anywhere else: restarting too often costs more than it saves.
 - quick, learn and setup are outside the flow: end with what finished, with no step number.
 
 ## Delegated decisions
@@ -102,7 +108,7 @@ Step 1 (part A) classifies the feature. A step invoked alone classifies from its
 
 ## Scale
 
-Step 1 (part A) recommends 기본 or 깊게 and asks with the multiple-choice question tool. Recommend 깊게 when the feature touches security, permissions, payment, data structure or anything hard to undo; otherwise 기본. The user's words skip the question ("깊게 해줘", "가볍게") and can change one step only ("설계만 깊게"). A step invoked alone uses the scale in this conversation, else 기본.
+Step 1 (part A) recommends 기본 or 깊게 and asks with the multiple-choice question tool. Recommend 깊게 when the feature touches security, permissions, payment, data structure or anything hard to undo; otherwise 기본. The user's words skip the question ("깊게 해줘", "가볍게") and can change one step only ("설계만 깊게"). A step invoked alone uses the scale in this conversation or the feature notes, else 기본.
 
 | Step | 기본 | 깊게 |
 |---|---|---|
@@ -123,4 +129,4 @@ Do this once when a step skill starts. Skip it if already done in this conversat
 - Detect the tech stack from the code, never from assumptions: read manifest and config files (e.g. package.json, build.gradle, pyproject.toml) and the lockfile. Note language and version, frameworks, package manager, and the build, lint, test and run commands. In a monorepo, do this per module the work touches. Where project instructions state these, they win. Show the result in a short table.
 - Search memory for related decisions, rejections and deferrals.
 - Check existing changes with `git status`.
-- Read `verify.md` and the feature notes for this work (Project files). If several feature notes could match, ask which. If earlier step outputs (requirements, 기능 원칙, agreed design) are in neither this conversation nor the notes, ask the user for them or for their location.
+- Read `verify.md` and the feature notes for this work (Project files), not the `-log.md` files. Read `-design.md` only when the step needs the design. If several feature notes could match, ask which. If earlier step outputs (requirements, 기능 원칙, agreed design) are in neither this conversation nor the notes, ask the user for them or for their location.

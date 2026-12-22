@@ -47,11 +47,13 @@ Steps 1–3 run at the scale chosen in step 1. Saying it ("깊게 해줘") skips
 
 ## Project files
 
-dstack keeps two files per project in `~/.config/dstack/projects/<repo name>-<hash>/`, never in the project folder. The hash comes from the repo path, so repos with the same name do not collide. Worktrees share the same folder.
+dstack keeps these files per project in `~/.config/dstack/projects/<repo name>-<hash>/`, never in the project folder. The hash comes from the repo path, so repos with the same name do not collide. Worktrees share the same folder.
 
 | File | Contents |
 |---|---|
-| `<feature>.md` | Feature notes: status (in progress, done, dropped), the starting commit and changes, requirements, acceptance criteria and their checks, decisions with reasons, rejected options, failed attempts, next step. Updated by every step, so a new session can pick up. |
+| `<feature>.md` | Feature notes: status (in progress, done, dropped), the starting commit and changes, requirements, acceptance criteria and their checks, decisions with reasons, rejected options, failed attempts, next step. Holds the current state only and is updated by every step, so a new session can pick up. |
+| `<feature>-design.md` | The agreed design in full. Read only by steps that need it. |
+| `<feature>-log.md` | Detailed history: finished work, past reviews, measurements. Not read at the start, only searched when needed. |
 | `verify.md` | How to verify: run command, seed data, test accounts, URLs that reach each screen state. Shared by build, quick and test. Holds no secret values, only where each comes from (e.g. an environment variable name). Describes a test environment in production mode, never the real production system. |
 
 ## More
