@@ -21,7 +21,7 @@ Skip any item already settled in this conversation, and ask the rest in one stop
 - Name the feature notes file (Project files in common.md).
 - Agree on 기능 원칙: principles specific to this feature, on top of 판단 기준. Also agree on the rule: if 판단 기준 and 기능 원칙 cannot all be met, stop and tell the user.
 - List every element the feature would add (screen element, column, state, option, code path). For each, write who uses it, when, and what they decide with it, and what goes wrong without it. Search the codebase for something that already does it (판단 기준 2).
-- Classify the feature (화면, 보안) as in "Feature type and roster" of common.md, with a one-line reason each, and propose any extra perspective this feature needs.
+- Classify the feature (화면, 보안) as in "Feature type and roster" of common.md, with a one-line reason each, and propose any extra perspective this feature needs. When 보안 is yes and Kickoff found no threat model, ask in this stop what this feature must protect, from whom, and what is out of scope, and record the answer in the feature notes.
 - When 화면 is yes, show the element list as a text wireframe: the screen top to bottom as boxes, each element with its one line of who uses it, when, and what they decide. The user removes and reorders elements here; the agreed sketch is the input to part B. Make a static HTML mock only when the user asks to see the real look (e.g. "실제 모양으로 보여줘"), and never touch the service code for it.
 - Set the scale as in "Scale" of common.md: one line on why you recommend 기본 or 깊게, then ask.
 
