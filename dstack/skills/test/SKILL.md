@@ -11,7 +11,7 @@ Input: $ARGUMENTS
 
 First read `../../references/common.md` (relative to this skill folder) and follow it.
 
-- First run `sh ../../scripts/checks.sh verify <project files folder>/<feature>.lock` (script path relative to this skill folder) from the checkout; Project files in common.md says when to go on.
+- When the feature has an agreed design from step 1, first run `sh ../../scripts/checks.sh verify <project files folder>/<feature>.lock` (script path relative to this skill folder) from the checkout; Project files in common.md says when to go on.
 - Then run the judging checks from step 2, one result per acceptance criterion.
 - Then run the test cases QA listed in step 3 (the `qa` role, or the QA part of a checklist review), if any, and add what they miss.
 - Run test tasks named explicitly.

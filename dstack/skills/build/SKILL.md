@@ -11,7 +11,7 @@ Input: $ARGUMENTS
 
 First read `../../references/common.md` (relative to this skill folder) and follow it.
 
-- When the design is locked, first run `sh ../../scripts/checks.sh verify <project files folder>/<feature>.lock` (script path relative to this skill folder) from the checkout; Project files in common.md says when to go on.
+- When the feature has an agreed design from step 1, first run `sh ../../scripts/checks.sh verify <project files folder>/<feature>.lock` (script path relative to this skill folder) from the checkout; Project files in common.md says when to go on.
 - If the feature notes show this build already started, continue from their next step: do not rewrite the judging checks or repeat their first run.
 - Delegate the implementation to the `implementer` role (Agent calls in common.md).
 - First, have implementers that will not build the feature, one per module or group of criteria, turn each 자동 check from step 1 into a test or script. These are the judging checks. Then brief separate implementers for the feature. A check that cannot be made 자동 after all goes back to the user before it becomes 수동.

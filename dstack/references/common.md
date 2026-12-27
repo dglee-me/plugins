@@ -62,7 +62,7 @@ dstack keeps these files per project in `~/.config/dstack/projects/<repo>-<hash>
 - `<feature>-design.md`, the agreed design in full, written when step 1 ends.
 - `<feature>-log.md`, the history behind the notes: finished work, past review rounds, measurements and long reasoning. Move them here, never delete them. Kickoff does not read it; search it only when a one-line entry in the notes is not enough.
 - `<feature>.lock`, what was approved and what proves it: the design file, locked when step 1 reaches GO, and the judging checks, locked by build before any feature code. Only `scripts/checks.sh` in this plugin writes it. It is never overwritten: locking a file again adds a line, the first copy stays in `<feature>.lock.d/`, and `verify` shows the difference as `relocked`. While it exists, a hook asks the user before the host's edit tools change a locked file. Edits made another way (a shell command, another AI tool) are not stopped, so build and test start with `verify`.
-  - Go on only when every line is `same`, or is `relocked` by a change the notes record the user approving. On anything else, or when the lock is gone, stop and show the output. A changed design means step 1 is no longer approved.
+  - Go on only when the design and every judging check the notes name are listed, each `same`, or `relocked` by a change the notes record the user approving. On anything else, or when the lock is gone, stop and show the output. A changed design means step 1 is no longer approved.
   - Delete it only when the status becomes 완료 or 폐기: after the user has gone through the last message of step 4, not before.
 - `verify.md`, how to verify this project: the run command in production mode, seed data, test accounts, and the URLs or commands that reach each screen or state directly. build, quick and test use it, and add what they had to find out themselves.
   - Never write a secret value (password, token, key) in it. Write where each comes from instead: an environment variable name or a secret store path. The file then holds no secret and can go into any brief, including files for other AI tools.
@@ -90,7 +90,8 @@ End every step's last message with one line: the step number out of 4, what fini
 - Example: `2/4 구현 완료 · 다음: /dstack:review`. Step 1 ends with the goal line instead (After approval).
 - When you stop for the user's decision, name what they must decide instead of the next command: `1/4 C 결정 대기 · ID별로 go/무시를 정해 주세요.`
 - When fixes from a step are still open: `3/4 리뷰 완료 · 지적 3건 수정 중. 끝나면 다음: /dstack:test`
-- After test: `4/4 테스트 완료 · 흐름 끝. 다음 기능은 새 세션에서 시작하세요. 이 대화의 지적을 규칙으로 남기려면 먼저 /dstack:learn`
+- After test, while the last message waits for the user: `4/4 테스트 완료 · 확인 대기 · 되돌릴 것을 ID로 알려 주세요. 없으면 "완료"라고 해 주세요.`
+- After the user has gone through it: `4/4 완료 · 흐름 끝. 다음 기능은 새 세션에서 시작하세요. 이 대화의 지적을 규칙으로 남기려면 먼저 /dstack:learn`
 - When a next step remains and no fixes or decisions are open, update the feature notes and add a second line: `컨텍스트가 150k를 넘었으면 새 세션에서 이어가세요: <next command> <feature>`. In the full flow, show it between steps and keep going without waiting. In build, also show it between batches of implementers, with `/dstack:build <feature>`, but only when none is running and the notes list the finished and remaining batches. Do not suggest a new session anywhere else: restarting too often costs more than it saves.
 - quick, learn and setup are outside the flow: end with what finished, with no step number.
 
@@ -107,7 +108,7 @@ Step 1 ends with the user's go-ahead. From then until step 4 ends, one rule deci
 
 ### The goal line
 
-When step 1 reaches GO, lock the design file, then stop and show this line filled in, in a code block. Pasting it is the go-ahead for the design with that hash: when the locked hash differs, show the difference and ask. Claude Code's `/goal` then checks after every turn and keeps the work going until the condition holds. When the user only says to go on, or the host has no `/goal`, continue the same way without it.
+When step 1 reaches GO, lock the design file, then stop and show this line filled in, in a code block. Pasting it is the go-ahead for the design with that hash, so record the hash as approved in the feature notes first; when the locked hash differs, show the difference and ask. Claude Code's `/goal` then checks after every turn and keeps the work going until the condition holds. When the user only says to go on, or the host has no `/goal`, continue the same way without it.
 
 ```text
 /goal <feature> 기능(설계 <first 7 characters of the design file's locked hash>)을 <absolute path of this plugin>/skills/all/SKILL.md의 2~4단계대로 진행한다. 끝나는 조건은 셋 중 하나다. (1) 판정 테스트를 모두 실행한 명령과 결과가 기준별 표로 보이고 전부 통과했으며, 수동 기준도 하나씩 확인한 증거가 보이고, 리뷰의 막힘이 0건이고, 4단계 결과 표와 스스로 결정한 것의 표가 보인다. (2) 사용자가 정하거나 직접 확인해야 할 것을 이유와 함께 물었다. (3) 20턴이 지났고 남은 일을 보고했다.

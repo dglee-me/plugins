@@ -9,7 +9,7 @@ hash_of() { git hash-object --no-filters -- "$1"; }
 
 resolve() {
   target=$1
-  while [ -L "$target" ]; do
+  while [ -L "$target" ] && [ -e "$target" ]; do
     link=$(readlink "$target")
     case $link in
       /*) target=$link ;;
@@ -40,7 +40,8 @@ lock() {
   mkdir -p "$out.d" && touch "$out" || exit 1
   here=$(common_dir .)
   for file in "$@"; do
-    real=$(resolve "$file") && hash=$(hash_of "$real") && cp "$real" "$out.d/$hash" || exit 1
+    real=$(resolve "$file") && hash=$(hash_of "$real") || exit 1
+    [ -f "$out.d/$hash" ] || cp "$real" "$out.d/$hash" || exit 1
     entry=$(repo_entry "$real")
     [ -n "$here" ] && [ "${entry%%"$tab"*}" = "$here" ] || entry=-$tab$real
     [ "$(recorded_hashes "$out" "$entry" | tail -n 1)" = "$hash" ] || printf '%s\t%s\n' "$hash" "$entry" >> "$out"
