@@ -44,4 +44,4 @@ Skip any item already settled in this conversation, and ask the rest in one stop
 - The core role ("Feature type and roster" and "Scale" in common.md) judges the decided design against 판단 기준 and 기능 원칙, on the 리뷰 tier. Never skip this part, also when the user delegated the decisions.
 - If there are blocking items, fix them and have the same judges judge again. Limit: 3 rounds. If items still block after round 3, stop: show what keeps failing and ask the user whether to rethink the approach instead of fixing again.
 - If 판단 기준 and 기능 원칙 conflict, stop and tell the user.
-- On GO, write the feature notes and the design file, lock it with `sh ../../scripts/checks.sh lock <project files folder>/<feature>.lock <design file>` (script path relative to this skill folder), then stop with the goal line (After approval in common.md).
+- On GO, write the feature notes and the design file, lock it with `sh ../../scripts/checks.sh lock <project files folder>/<feature>.lock <design file>` (script path relative to this skill folder), then stop with the two ways on (After approval in common.md).
