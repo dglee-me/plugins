@@ -43,7 +43,7 @@ Invoking any dstack skill means the user requested subagents and calls to the AI
 
 - Config: `~/.config/dstack/config.md`, written by the setup skill. It lists the AI tools and the models for three tiers: 설계 (design, step 1 part B), 리뷰 (review, step 1 part D and step 3) and 구현 (implementation).
 - Participant: one role file in this plugin's `agents/` folder (e.g. `agents/cto.md`) plus one tool and model from the tier the step names.
-- Brief: every brief carries 판단 기준, 기능 원칙, the stack table, the step's inputs and, for every role but the implementer, the role rules below. Only briefs for participants that run the code (implementers, and test runs) also carry the project's verification skill and `verify.md`. A participant's brief also carries the principle documents Kickoff found that bear on its role (e.g. the threat model for `cso`).
+- Brief: every brief carries 판단 기준, 기능 원칙, the stack table, the step's inputs and, for every role but the implementer, the role rules below. Only briefs for participants that run the code (implementers, and test runs) also carry the project's verification skill and `verify.md`. A participant's brief also carries the principle documents and `security.md` when they bear on a role it covers (e.g. the threat model for `cso`). Give files that live in the project by path, never by copied text, and never write a secret value in a brief.
 - Later rounds (step 1 part D, step 3): send only the blocking findings, their fixes and the diff since the last round, and only to the participants who raised them. Not the whole design or change again.
 - Failure: if a participant's tool or model fails (e.g. no access, no credits), never drop its role. Show the error and ask with the multiple-choice question tool which model takes the role: the tier's other models first, then host models. Ask in the same call whether to save the switch to the config or use it for this run only. Then rerun that participant.
 - Code changes: in every step, code is written by the `implementer` role on the 구현 tier. The AI running the step orchestrates and does not write code itself. The quick skill is the one exception.
@@ -62,9 +62,10 @@ dstack keeps these files per project in `~/.config/dstack/projects/<repo>-<hash>
 - `<feature>-design.md`, the agreed design in full, written when step 1 ends.
 - `<feature>-log.md`, the history behind the notes: finished work, past review rounds, measurements and long reasoning. Move them here, never delete them. Kickoff does not read it; search it only when a one-line entry in the notes is not enough.
 - `verify.md`, how to verify this project: the run command in production mode, seed data, test accounts, and the URLs or commands that reach each screen or state directly. build, quick and test use it, and add what they had to find out themselves.
-  - If the project has its own verification skill under `.claude/skills/` (e.g. `verify`), follow it first. `verify.md` then holds only what that skill lacks.
   - Never write a secret value (password, token, key) in it. Write where each comes from instead: an environment variable name or a secret store path. The file then holds no secret and can go into any brief, including files for other AI tools.
   - It describes a test environment run in production mode, never the real production system. Seed data and test accounts go only there.
+- `security.md`, the threat model that holds for the whole project: what to protect, from whom, and what is out of scope. Step 1 writes the user's answers here, so the next feature does not ask again.
+- When the project has its own version of either (a verification skill under `.claude/skills/`, a threat model such as `docs/SECURITY.md`), follow that first and keep here only what it lacks. When the project's version is wrong, show the user the line to fix there instead of writing a second answer here.
 
 ## Role rules
 
@@ -73,6 +74,7 @@ dstack keeps these files per project in `~/.config/dstack/projects/<repo>-<hash>
 - Weight the 판단 기준 your role file names.
 - Design draft: the design from your role's view, with reasons and sources.
 - Rebuttal or review: findings numbered with your role's ID (`CTO#1`, `CTO#2`, …), each with evidence (file:line, document or source link), why it matters to your role, and a recommendation: fix now or defer.
+- A question is not a finding: ask it apart from the findings. The step does not end until the user has answered it.
 - Say plainly when you find nothing. Do not invent findings.
 - Propose adding something (a feature, metric, column, state, option) only when you can state all three: a concrete situation where someone needs it, why existing screens or features cannot cover it, and that current data supports it or which storage change it needs. If one is missing, do not propose it. A proposal to remove needs only a one-line reason.
 
@@ -131,4 +133,4 @@ Do this once when a step skill starts. Skip it if already done in this conversat
 - Detect the tech stack from the code, never from assumptions: read manifest and config files (e.g. package.json, build.gradle, pyproject.toml) and the lockfile. Note language and version, frameworks, package manager, and the build, lint, test and run commands. In a monorepo, do this per module the work touches. Where project instructions state these, they win. Show the result in a short table.
 - Search memory for related decisions, rejections and deferrals.
 - Check existing changes with `git status`.
-- Read `verify.md` and the feature notes for this work (Project files), not the `-log.md` files. Read `-design.md` only when the step needs the design. If several feature notes could match, ask which. If earlier step outputs (requirements, 기능 원칙, agreed design) are in neither this conversation nor the notes, ask the user for them or for their location.
+- Read `verify.md`, `security.md` and the feature notes for this work (Project files), not the `-log.md` files. Read `-design.md` only when the step needs the design. If several feature notes could match, ask which. If earlier step outputs (requirements, 기능 원칙, agreed design) are in neither this conversation nor the notes, ask the user for them or for their location.
