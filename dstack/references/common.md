@@ -45,7 +45,7 @@ Invoking any dstack skill means the user requested subagents and calls to the AI
 - Participant: one role file in this plugin's `agents/` folder (e.g. `agents/cto.md`) plus one tool and model from the tier the step names.
 - Brief: every brief carries 판단 기준, 기능 원칙, the stack table, the step's inputs and, for every role but the implementer, the role rules below. Only briefs for participants that run the code (implementers, and test runs) also carry the project's verification skill and `verify.md`. A participant's brief also carries the principle documents and `security.md` when they bear on a role it covers (e.g. the threat model for `cso`). Give files that live in the project by path, never by copied text, and never write a secret value in a brief.
 - Later rounds (step 1 part D, step 3): send only the blocking findings, their fixes and the diff since the last round, and only to the participants who raised them. Not the whole design or change again.
-- Failure: if a participant's tool or model fails (e.g. no access, no credits), never drop its role. Show the error and ask with the multiple-choice question tool which model takes the role: the tier's other models first, then host models. Ask in the same call whether to save the switch to the config or use it for this run only. Then rerun that participant.
+- Failure: if a participant's tool or model fails (e.g. no access, no credits), never drop its role. Show the error and ask with the multiple-choice question tool which model takes the role: the tier's other models first, then host models. Ask in the same call whether to save the switch to the config or use it for this run only. Then rerun that participant. After approval, do not ask: take the tier's next model for this run only, and record it.
 - Code changes: in every step, code is written by the `implementer` role on the 구현 tier. The AI running the step orchestrates and does not write code itself. The quick skill is the one exception.
 - Host tool (the AI running this skill): call a subagent with the role's agent (e.g. `dstack:cto`) and the tier's model. For `inherit`, pass no model, so it runs on the session's model.
 - The user's words for this run win over the config, for this run only: e.g. "herdr로 codex랑 claude한테 리뷰 받아줘" runs those reviewers in herdr panes.
@@ -55,12 +55,13 @@ Invoking any dstack skill means the user requested subagents and calls to the AI
 
 dstack keeps these files per project in `~/.config/dstack/projects/<repo>-<hash>/`. The main checkout is the parent of `git rev-parse --git-common-dir`, so every worktree shares it (the current folder outside git). `<repo>` is its folder name and `<hash>` the first 6 hex characters of the SHA-1 of its absolute path, so two repos with the same folder name do not collide. Never in the project itself.
 
-- `<feature>.md`, the feature notes: status (진행 중, 완료 or 폐기), the base commit and the `git status` when the work started, requirements and acceptance criteria with their checks, what must not change, 기능 원칙, the feature type, scale, roster and extra perspectives, decided IDs with reasons, where the judging checks live with the `git hash-object` of each when build ran them, rejected options, failed attempts, the path of the agreed design, the test cases QA listed, open items and the next step. `<feature>` is a short kebab-case name step 1 (part A) sets. Each step updates it when it ends or stops for the user. A new session or a compacted conversation picks up from this file.
+- `<feature>.md`, the feature notes: status (진행 중, 완료 or 폐기), the base commit and the `git status` when the work started, requirements and acceptance criteria with their checks, what must not change, 기능 원칙, the feature type, scale, roster and extra perspectives, decided IDs with reasons, where the judging checks live, whether step 1 was approved, rejected options, failed attempts, the path of the agreed design, the test cases QA listed, open items and the next step. `<feature>` is a short kebab-case name step 1 (part A) sets. Each step updates it when it ends or stops for the user. A new session or a compacted conversation picks up from this file.
   - It holds the current state only: replace what changed instead of appending. Keep each decided ID, rejected option and failed attempt to one line with its reason, and keep the open work in full.
-  - Never replace the base commit or the starting `git status`. Replace a judging check's hash only when a change the user approved edited that check, and move the old hash to the log.
+  - Never replace the base commit or the starting `git status`.
   - Anything a later step needs goes in this folder, never only in the scratchpad, which a new session cannot find.
 - `<feature>-design.md`, the agreed design in full, written when step 1 ends.
 - `<feature>-log.md`, the history behind the notes: finished work, past review rounds, measurements and long reasoning. Move them here, never delete them. Kickoff does not read it; search it only when a one-line entry in the notes is not enough.
+- `<feature>.lock`, the locked judging checks. build writes it with `scripts/checks.sh` in this plugin, and never by hand. While it exists, a hook asks the user before the host's edit tools change a check in it. Edits made another way (a shell command, another AI tool) are not stopped, so step 4 compares the hashes too. Lock again, with every check, only after a change the user approved, and note the old hash in the log. Delete the file when the feature's status becomes 완료 or 폐기.
 - `verify.md`, how to verify this project: the run command in production mode, seed data, test accounts, and the URLs or commands that reach each screen or state directly. build, quick and test use it, and add what they had to find out themselves.
   - Never write a secret value (password, token, key) in it. Write where each comes from instead: an environment variable name or a secret store path. The file then holds no secret and can go into any brief, including files for other AI tools.
   - It describes a test environment run in production mode, never the real production system. Seed data and test accounts go only there.
@@ -84,12 +85,33 @@ When you merge findings from several participants into one table, keep their rol
 
 End every step's last message with one line: the step number out of 4, what finished, and the next command. The order is architect → build → review → test.
 
-- Example: `1/4 설계 완료 · 다음: /dstack:build`
+- Example: `2/4 구현 완료 · 다음: /dstack:review`. Step 1 ends with the goal line instead (After approval).
 - When you stop for the user's decision, name what they must decide instead of the next command: `1/4 C 결정 대기 · ID별로 go/무시를 정해 주세요.`
 - When fixes from a step are still open: `3/4 리뷰 완료 · 지적 3건 수정 중. 끝나면 다음: /dstack:test`
 - After test: `4/4 테스트 완료 · 흐름 끝. 다음 기능은 새 세션에서 시작하세요. 이 대화의 지적을 규칙으로 남기려면 먼저 /dstack:learn`
 - When a next step remains and no fixes or decisions are open, update the feature notes and add a second line: `컨텍스트가 150k를 넘었으면 새 세션에서 이어가세요: <next command> <feature>`. In the full flow, show it between steps and keep going without waiting. In build, also show it between batches of implementers, with `/dstack:build <feature>`, but only when none is running and the notes list the finished and remaining batches. Do not suggest a new session anywhere else: restarting too often costs more than it saves.
 - quick, learn and setup are outside the flow: end with what finished, with no step number.
+
+## After approval
+
+Step 1 ends with the user's go-ahead. From then until step 4 ends, one rule decides whether to stop: **when it stays inside the approved design and can be undone, do it and record it; otherwise stop and ask.** A step invoked without an approved step 1 in the feature notes asks as its own file says.
+
+- Outside the design: a deviation, a new element, a changed criterion or judging check, or a question whose answer nothing states. Cannot be undone: a change to stored data, or anything sent or run outside the test environment. Commits still wait for the user's request.
+- Going round in circles also stops: when 3 attempts in a row bring the same check no closer to passing, show what was tried and ask whether to rethink the approach.
+- Keep going across steps without waiting. Give every fix you decided on your own its finding ID in the feature notes, with a one-line reason.
+- Show evidence in the conversation, not only in files: the command that ran and its result, one row per judging check.
+- After the conversation is compacted, read this file, the current step's file and the feature notes again before going on.
+- The last message lists what you decided on your own in one table (ID, what changed, why, how to undo it), and the user goes through it by ID. 결정은 번호별로 applies there instead of before each fix.
+
+### The goal line
+
+When step 1 reaches GO, stop and show this line filled in, in a code block. Pasting it is the go-ahead, so record the approval in the feature notes first thing: Claude Code's `/goal` then checks after every turn and keeps the work going until the condition holds. When the user only says to go on, or the host has no `/goal`, continue the same way without it.
+
+```text
+/goal <feature> 기능을 <absolute path of this plugin>/skills/all/SKILL.md의 2~4단계대로 진행한다. 끝나는 조건은 셋 중 하나다. (1) 판정 테스트를 모두 실행한 명령과 결과가 기준별 표로 보이고 전부 통과했으며, 리뷰의 막힘이 0건이고, 4단계 결과 표와 스스로 결정한 것의 표가 보인다. (2) 사용자가 정해야 할 것을 이유와 함께 물었다. (3) 20턴이 지났고 남은 일을 보고했다.
+```
+
+Say in one line that it runs without permission prompts only in auto mode.
 
 ## Delegated decisions
 
