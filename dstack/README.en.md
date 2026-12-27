@@ -26,7 +26,7 @@ Steps marked ⏸ stop at the end and wait for you. `/dstack:all` runs steps 1–
 
 ### After approval it runs by itself
 
-Step 1 ends by showing one line that starts with `/goal`. Pasting it is your approval. Claude Code's `/goal` then checks the end condition after every turn and carries on through steps 2–4 until every judging test passes and no finding blocks. Use auto mode to run without permission prompts too.
+Step 1 ends by showing one line that starts with `/goal`. It carries the design's hash, and pasting it approves that design. Claude Code's `/goal` then checks the end condition after every turn and carries on through steps 2–4 until every judging test passes, the manual criteria are checked and no finding blocks. Use auto mode to run without permission prompts too.
 
 - **One rule decides when to stop.** Inside the approved design and undoable: it goes ahead and records it. Otherwise it stops and asks. Changes to stored data, anything outside the design and edits to judging tests are asked.
 - It also stops and reports when three attempts bring the same test no closer to passing, or after 20 turns.
@@ -63,7 +63,7 @@ dstack keeps these files per project in `~/.config/dstack/projects/<repo name>-<
 | `<feature>.md` | Feature notes: status (in progress, done, dropped), the starting commit and changes, requirements, acceptance criteria and their checks, decisions with reasons, rejected options, failed attempts, next step. Holds the current state only and is updated by every step, so a new session can pick up. |
 | `<feature>-design.md` | The agreed design in full. Read only by steps that need it. |
 | `<feature>-log.md` | Detailed history: finished work, past reviews, measurements. Not read at the start, only searched when needed. |
-| `<feature>.lock` | Hashes of the locked judging tests. Written by build, deleted when the feature is done. While it exists, a hook (a script that runs just before a tool) asks you before Claude Code's edit tools change one of them. Edits by shell commands or other AI tools are not stopped; the test step finds them by comparing hashes. |
+| `<feature>.lock`, `<feature>.lock.d/` | Hashes of the approved design and the judging tests, with a copy of each as it was locked. Never overwritten, so a file edited and locked again still shows what changed since the first lock. While it exists, a hook (a script that runs just before a tool) asks you before Claude Code's edit tools change a locked file. Edits by shell commands or other AI tools are not stopped; build and test compare first and find them. Deleted after you have gone through the final table. |
 | `verify.md` | If the project has a verification skill under `.claude/skills/`, that comes first and this file holds only what it lacks. How to verify: run command, seed data, test accounts, URLs that reach each screen state. Shared by build, quick and test. Holds no secret values, only where each comes from (e.g. an environment variable name). Describes a test environment in production mode, never the real production system. |
 | `security.md` | The threat model for the whole project: what to protect, from whom, and what is out of scope. If the project has its own (such as `docs/SECURITY.md`), that comes first and this file holds only what it lacks. |
 
@@ -83,7 +83,7 @@ dstack/
 ├── .claude-plugin/plugin.json
 ├── references/common.md     criteria, working style, agent calls, after approval, roster, scale, kickoff
 ├── agents/                  8 role files
-├── hooks/hooks.json         asks before a judging test is edited
-├── scripts/checks.sh        locks and compares judging tests
+├── hooks/hooks.json         asks before a locked file is edited
+├── scripts/checks.sh        locks and compares the design and judging tests
 └── skills/                  setup, all, architect, build, review, test, quick, learn
 ```

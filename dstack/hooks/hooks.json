@@ -1,5 +1,5 @@
 {
-  "description": "Ask the user before a locked judging check is edited",
+  "description": "Ask the user before a locked design or judging check is edited",
   "hooks": {
     "PreToolUse": [
       {
