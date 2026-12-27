@@ -1,0 +1,17 @@
+{
+  "description": "Ask the user before a locked judging check is edited",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/checks.sh\" guard",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

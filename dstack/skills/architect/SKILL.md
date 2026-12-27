@@ -17,7 +17,7 @@ If the input is a finished design to approve, go straight to part D.
 
 Skip any item already settled in this conversation, and ask the rest in one stop.
 
-- List requirements and acceptance criteria, numbered. For each criterion, write how it will be checked: a command, test or screen state, and the evidence that shows it is met. Mark each check 자동 (a test or script decides it) or 수동 (a person or screenshot decides it); a 수동 check needs a one-line reason why no command can decide it. Also list what must not change (existing behavior, data, APIs).
+- List requirements and acceptance criteria, numbered. For each criterion, write how it will be checked: a command, test or screen state, and the evidence that shows it is met. Mark each check 자동 (a test or script decides it) or 수동 (a person or screenshot decides it); a 수동 check needs a one-line reason why no command can decide it. When the goal is a number (speed, size, cost), measure it now and write the criterion as the measuring command, the value now and the target; when runs vary, also how many runs and that the median counts. Also list what must not change (existing behavior, data, APIs).
 - Name the feature notes file (Project files in common.md).
 - Agree on 기능 원칙: principles specific to this feature, on top of 판단 기준. Also agree on the rule: if 판단 기준 and 기능 원칙 cannot all be met, stop and tell the user.
 - List every element the feature would add (screen element, column, state, option, code path). For each, write who uses it, when, and what they decide with it, and what goes wrong without it. Search the codebase for something that already does it (판단 기준 2).
@@ -44,3 +44,4 @@ Skip any item already settled in this conversation, and ask the rest in one stop
 - The core role ("Feature type and roster" and "Scale" in common.md) judges the decided design against 판단 기준 and 기능 원칙, on the 리뷰 tier. Never skip this part, also when the user delegated the decisions.
 - If there are blocking items, fix them and have the same judges judge again. Limit: 3 rounds. If items still block after round 3, stop: show what keeps failing and ask the user whether to rethink the approach instead of fixing again.
 - If 판단 기준 and 기능 원칙 conflict, stop and tell the user.
+- On GO, write the feature notes and the design file, then stop with the goal line (After approval in common.md).
