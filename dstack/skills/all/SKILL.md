@@ -20,4 +20,4 @@ Create a todo for Kickoff and per step 1–4 at the start, plus step 0 only when
 3. Review: `../review/SKILL.md`
 4. Test: `../test/SKILL.md`
 
-Step 1 stops for the user's go-ahead. Steps 2–4 then run through under "After approval" in common.md. When a goal line starts this at step 2, run Kickoff and begin there.
+Step 1 stops for the user's go-ahead. When they delegate the rest, steps 2–4 run through under "After approval" in common.md. When a goal line starts this at step 2, run Kickoff and begin there.
