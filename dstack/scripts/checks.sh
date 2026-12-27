@@ -1,61 +1,106 @@
 #!/bin/sh
 export LC_ALL=C
-usage='usage: checks.sh lock <file.lock> <check>... | verify <file.lock> | guard'
+usage='usage: checks.sh lock <file.lock> <file>... | verify <file.lock> | guard'
+tab=$(printf '\t')
 
-locate() {
-  dir=$(dirname -- "$1")
-  name=$(basename -- "$1")
-  if repo=$(git -C "$dir" rev-parse --path-format=absolute --git-common-dir 2>/dev/null); then
-    path=$(git -C "$dir" rev-parse --show-prefix)$name
-  else
-    repo=-
-    path=$(cd -- "$dir" 2>/dev/null && pwd -P)/$name
-  fi
+common_dir() { git -C "$1" rev-parse --path-format=absolute --git-common-dir 2>/dev/null; }
+
+hash_of() { git hash-object --no-filters -- "$1"; }
+
+resolve() {
+  target=$1
+  while [ -L "$target" ] && [ -e "$target" ]; do
+    link=$(readlink "$target")
+    case $link in
+      /*) target=$link ;;
+      *) target=$(dirname -- "$target")/$link ;;
+    esac
+  done
+  dir=$(cd -- "$(dirname -- "$target")" 2>/dev/null && pwd -P) || return 1
+  printf '%s/%s\n' "$dir" "$(basename -- "$target")"
+}
+
+repo_entry() {
+  repo=$(common_dir "$(dirname -- "$1")") || return 1
+  printf '%s\t%s%s\n' "$repo" "$(git -C "$(dirname -- "$1")" rev-parse --show-prefix)" "$(basename -- "$1")"
+}
+
+recorded_hashes() {
+  while IFS= read -r line; do
+    [ "${line#*"$tab"}" != "$2" ] || printf '%s\n' "${line%%"$tab"*}"
+  done < "$1"
 }
 
 lock() {
   out=$1
   shift
-  tmp=$out.tmp
-  : > "$tmp" || exit 1
-  for check in "$@"; do
-    locate "$check"
-    hash=$(git hash-object -- "$check") || { rm -f "$tmp"; exit 1; }
-    printf '%s\t%s\t%s\n' "$hash" "$repo" "$path" >> "$tmp"
+  for file in "$@"; do
+    [ -f "$file" ] || { echo "not a file: $file" >&2; exit 1; }
   done
-  mv "$tmp" "$out"
-  cat "$out"
+  mkdir -p "$out.d" && touch "$out" || exit 1
+  here=$(common_dir .)
+  for file in "$@"; do
+    real=$(resolve "$file") && hash=$(hash_of "$real") || exit 1
+    [ -f "$out.d/$hash" ] || cp "$real" "$out.d/$hash" || exit 1
+    entry=$(repo_entry "$real")
+    [ -n "$here" ] && [ "${entry%%"$tab"*}" = "$here" ] || entry=-$tab$real
+    [ "$(recorded_hashes "$out" "$entry" | tail -n 1)" = "$hash" ] || printf '%s\t%s\n' "$hash" "$entry" >> "$out"
+    printf '%s\t%s\n' "$hash" "$file"
+  done
 }
 
 verify() {
-  [ -s "$1" ] || { echo "no locked checks in $1" >&2; exit 2; }
+  lockfile=$1
+  [ -s "$lockfile" ] || { echo "no lock: $lockfile" >&2; exit 2; }
+  here=$(common_dir .)
   top=$(git rev-parse --show-toplevel 2>/dev/null)
-  status=0
-  while IFS="$(printf '\t')" read -r hash repo path; do
-    if [ "$repo" = - ]; then file=$path; else file=$top/$path; fi
-    if [ ! -f "$file" ]; then
-      result=missing
-    elif [ "$(git hash-object -- "$file")" = "$hash" ]; then
-      result=same
-    else
-      result=changed
-    fi
-    [ "$result" = same ] || status=1
-    printf '%s\t%s\n' "$result" "$path"
-  done < "$1"
-  exit $status
+  cut -f2- "$lockfile" | awk '!seen[$0]++' | {
+    status=0
+    while IFS= read -r entry; do
+      repo=${entry%%"$tab"*}
+      path=${entry#*"$tab"}
+      case $repo in
+        -) now=$path ;;
+        "$here") now=$top/$path ;;
+        *) echo "locked in another repository: $repo" >&2; exit 2 ;;
+      esac
+      hashes=$(recorded_hashes "$lockfile" "$entry")
+      first=$(printf '%s\n' "$hashes" | head -n 1)
+      if [ ! -f "$now" ]; then
+        result=missing
+      elif [ "$(hash_of "$now")" != "$(printf '%s\n' "$hashes" | tail -n 1)" ]; then
+        result=changed
+      elif [ "$hashes" != "$first" ]; then
+        result=relocked
+      else
+        result=same
+      fi
+      printf '%s\t%s\n' "$result" "$path"
+      [ "$result" != same ] || continue
+      status=1
+      [ "$result" = missing ] || diff -u "$lockfile.d/$first" "$now"
+    done
+    exit $status
+  }
+}
+
+ask() {
+  printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"ask","permissionDecisionReason":"%s"}}\n' "$1"
+  exit 0
 }
 
 guard() {
   file=$(tr -d '\n' | sed -n 's/.*"file_path" *: *"\([^"]*\)".*/\1/p')
-  [ -n "$file" ] || exit 0
-  locate "$file"
-  entry=$(printf '%s\t%s' "$repo" "$path")
-  for lockfile in "$HOME"/.config/dstack/projects/*/*.lock; do
+  [ -n "$file" ] && real=$(resolve "$file") || exit 0
+  projects=$(cd -- "$HOME/.config/dstack/projects" 2>/dev/null && pwd -P) || exit 0
+  case $real in
+    "$projects"/*.lock | "$projects"/*.lock.d/*) ask 'dstack: 잠금 기록을 직접 고치려고 해요. 거절하세요.' ;;
+  esac
+  entry=$(repo_entry "$real")
+  for lockfile in "$projects"/*/*.lock; do
     [ -f "$lockfile" ] || continue
-    if cut -f2- "$lockfile" | grep -Fxq -- "$entry"; then
-      printf '%s\n' '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"ask","permissionDecisionReason":"dstack: 잠근 판정 테스트를 고치려고 해요. 기준이 바뀐 게 아니면 거절하세요."}}'
-      exit 0
+    if cut -f2- "$lockfile" | grep -Fxq -e "-$tab$real" -e "${entry:--$tab$real}"; then
+      ask 'dstack: 승인된 설계나 잠근 판정 테스트를 고치려고 해요. 기준을 바꾸려는 게 아니면 거절하세요.'
     fi
   done
 }
