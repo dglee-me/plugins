@@ -1,6 +1,7 @@
 #!/bin/sh
 export LC_ALL=C
-usage='usage: checks.sh lock <file.lock> <file>... | verify <file.lock> | guard'
+usage='usage: checks.sh lock <file.lock> <file>... | verify <file.lock> | notes <file.md> <status> | guard'
+notes_limit=20000
 tab=$(printf '\t')
 
 common_dir() { git -C "$1" rev-parse --path-format=absolute --git-common-dir 2>/dev/null; }
@@ -84,6 +85,22 @@ verify() {
   }
 }
 
+notes() {
+  [ -f "$1" ] || { echo "no notes: $1" >&2; exit 2; }
+  status=0
+  found=$(grep '^- 상태:' "$1")
+  if [ "$found" != "- 상태: $2" ]; then
+    printf 'status line should be "- 상태: %s", found:\n%s\n' "$2" "$found"
+    status=1
+  fi
+  size=$(($(wc -c < "$1")))
+  if [ "$size" -gt "$notes_limit" ]; then
+    echo "too long: $size bytes, limit $notes_limit. Move history to ${1%.md}-log.md"
+    status=1
+  fi
+  exit $status
+}
+
 ask() {
   printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"ask","permissionDecisionReason":"%s"}}\n' "$1"
   exit 0
@@ -110,6 +127,7 @@ command=$1
 case $command in
   lock) [ $# -ge 2 ] || { echo "$usage" >&2; exit 2; }; lock "$@" ;;
   verify) [ $# -eq 1 ] || { echo "$usage" >&2; exit 2; }; verify "$1" ;;
+  notes) [ $# -eq 2 ] || { echo "$usage" >&2; exit 2; }; notes "$@" ;;
   guard) guard ;;
   *) echo "$usage" >&2; exit 2 ;;
 esac

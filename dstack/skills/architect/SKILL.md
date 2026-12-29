@@ -34,10 +34,13 @@ Skip any item already settled in this conversation, and ask the rest in one stop
 - Participants challenge each element before designing it. An element nobody can justify in one line is dropped, not designed.
 - Compare on 판단 기준 4 and 7, with sources, and note which role raised each point.
 - When the design adds a stage or a temporary mechanism for safety (a trial run, shadow mode, a flag), state what it costs to build and run (code, duration), and put the option of checking by code and applying directly beside it.
+- Always draft the smallest design that meets the acceptance criteria beside the fuller one, and split off work the criteria do not need (e.g. deleting an old API).
 
 ## C. Decision ⏸
 
 - Put IDs on a comparison table and recommend one. The user decides item by item.
+- The table shows the size of each option as files changed, production and test apart, counted by searching the code, and always includes the smallest design. When you recommend a larger one, say what the extra files buy.
+- When the design adds or changes an API other developers call, show it before they decide: the real call sites as short code, before and after, and the full list of names a developer must learn. The user removes, merges and renames here, as with a wireframe. Check that the names use the project's own terms.
 
 ## D. Approval (repeat until GO)
 

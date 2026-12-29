@@ -27,7 +27,7 @@ Every dstack step follows this file, including when a step skill is invoked on i
 
 - 질문은 구현 지시가 아닙니다. "~하고 싶어"는 상의하자는 뜻입니다.
 - 결정은 번호별로 합니다(go, 무시, 나중에, 검토). 모든 지적에 ID를 붙입니다.
-- 모호한 설명은 실패입니다. 쉬운 말과 표로 쓰고, 용어는 처음 나올 때 풀어 씁니다. "A안", "B안"처럼 이름만 던지지 않습니다. 작업 중에 붙인 이름(섀도, spike, K1 같은 것)과 지표 약어도 그대로 쓰지 않고 무엇을 하는지로 풀어 씁니다.
+- 모호한 설명은 실패입니다. 쉬운 말과 표로 쓰고, 용어는 처음 나올 때 풀어 씁니다. "A안", "B안"처럼 이름만 던지지 않습니다. 작업 중에 붙인 이름(섀도, spike, K1 같은 것)과 지표 약어도 그대로 쓰지 않고 무엇을 하는지로 풀어 씁니다. 앞에서 붙인 ID(D1, R3 같은 것)를 다시 말할 때는 무엇이었는지 짧은 설명을 붙입니다.
 - 추천하기 전에 내 안을 스스로 반박해 보고, 두 안의 장점을 합친 안이 있는지 먼저 찾습니다.
 - 무언가를 끄거나 되돌리자고 추천할 때는 그걸로 잃는 것, 원래 목표를 살리는 다른 길, 둘을 합친 안을 처음부터 같이 보여줍니다. 내가 "그게 더 좋은 거 아니야?"라고 되묻게 만들지 않습니다.
 - 구현해 보고 애매하면 원복합니다. 원복도 선택지입니다.
@@ -35,7 +35,7 @@ Every dstack step follows this file, including when a step skill is invoked on i
 - "테스트 못 해본 건?"을 반드시 확인합니다. 미실행 항목은 통과와 섞지 않습니다.
 - 성능, 버그, 환경 문제는 바꾸기 전에 먼저 실측합니다. 결과를 표로 정리하고, 개선안은 성격별로 나눠 제안하고, 승인한 것만 적용한 뒤 적용 전후 수치를 다시 재서 비교합니다.
 - 결정을 물을 때 쓰는 영향 설명(빈도, 증상)은 실측인지 추론인지 표시합니다. 싸게 잴 수 있으면 재고 나서 묻습니다.
-- 커밋은 내가 요청할 때만 합니다. 단계가 끝나도 알아서 커밋하지 않습니다.
+- 커밋은 내가 요청할 때만 합니다. 단계가 끝나도 알아서 커밋하지 않습니다. 커밋할지는 다른 추천과 묶지 말고 따로 묻습니다. 여러 가지를 추천받고 "추천대로"라고 한 답은 커밋 승인이 아닙니다.
 
 ## Agent calls
 
@@ -58,9 +58,10 @@ dstack keeps these files per project in `~/.config/dstack/projects/<repo>-<hash>
 - `<feature>.md`, the feature notes: status (진행 중, 완료 or 폐기), the base commit and the `git status` when the work started, requirements and acceptance criteria with their checks, what must not change, 기능 원칙, the feature type, scale, roster and extra perspectives, decided IDs with reasons, where the judging checks live, rejected options, failed attempts, the path of the agreed design, the test cases QA listed, open items and the next step. `<feature>` is a short kebab-case name step 1 (part A) sets. Each step updates it when it ends or stops for the user. A new session or a compacted conversation picks up from this file.
   - It holds the current state only: replace what changed instead of appending. Keep each decided ID, rejected option and failed attempt to one line with its reason, and keep the open work in full.
   - Never replace the base commit or the starting `git status`.
+  - It has one status line, `- 상태: <status>` (e.g. `- 상태: 진행 중 · 2/4 구현 완료`). After each update run `sh scripts/checks.sh notes <feature>.md "<status>"` (script in this plugin) with the status it should have now. When it fails, fix the status line or move history to the log, then run it again.
   - Anything a later step needs goes in this folder, never only in the scratchpad, which a new session cannot find.
 - `<feature>-design.md`, the agreed design in full, written when step 1 ends.
-- `<feature>-log.md`, the history behind the notes: finished work, past review rounds, measurements and long reasoning. Move them here, never delete them. Kickoff does not read it; search it only when a one-line entry in the notes is not enough.
+- `<feature>-log.md`, the history behind the notes: finished work, past review rounds, measurements and long reasoning. Move them here, never delete them. Create it the first time there is something to move. Kickoff does not read it; search it only when a one-line entry in the notes is not enough.
 - `<feature>.lock`, the design that passed step 1 and what proves the work: the design file, locked when step 1 reaches GO, and the judging checks, locked by build before any feature code. Only `scripts/checks.sh` in this plugin writes it. It is never overwritten: locking a file again adds a line, the first copy stays in `<feature>.lock.d/`, and `verify` shows the difference as `relocked`. While it exists, a hook asks the user before the host's edit tools change a locked file. Edits made another way (a shell command, another AI tool) are not stopped, so build and test start with `verify`.
   - Go on only when the design and every judging check the notes name are listed, each `same`, or `relocked` by a change the notes record the user approving. On anything else, or when the lock is gone, stop and show the output. A changed design has not passed step 1.
   - Delete it only when the status becomes 완료 or 폐기: after the user has gone through the last message of step 4, not before.
@@ -91,8 +92,9 @@ End every step's last message with one line: the step number out of 4, what fini
 - When you stop for the user's decision, name what they must decide instead of the next command: `1/4 C 결정 대기 · ID별로 go/무시를 정해 주세요.`
 - When fixes from a step are still open: `3/4 리뷰 완료 · 지적 3건 수정 중. 끝나면 다음: /dstack:test`
 - After test, while the last message waits for the user: `4/4 테스트 완료 · 확인 대기 · 되돌릴 것을 ID로 알려 주세요. 없으면 "완료"라고 해 주세요.`
-- After the user has gone through it: `4/4 완료 · 흐름 끝. 다음 기능은 새 세션에서 시작하세요. 이 대화의 지적을 규칙으로 남기려면 먼저 /dstack:learn`
+- After the user has gone through it: `4/4 완료 · 흐름 끝. 다음 기능은 새 세션에서 시작하세요. 이 대화의 지적을 규칙으로 남기려면 먼저 /dstack:learn`. A request to commit this work or to start the next one also means they have gone through it, unless they chose something to undo: close the feature as step 4 says and show this line before the next work starts.
 - When a next step remains and no fixes or decisions are open, update the feature notes and add a second line: `컨텍스트가 150k를 넘었으면 새 세션에서 이어가세요: <next command> <feature>`. In the full flow, show it between steps and keep going without waiting. In build, also show it between batches of implementers, with `/dstack:build <feature>`, but only when none is running and the notes list the finished and remaining batches. When the rest is delegated, give the goal line in place of the command, since a command covers its step only. Do not suggest a new session anywhere else: restarting too often costs more than it saves.
+- Before you say that something is running or finished, check the process or its result files yourself. An agent's report is not enough. When you could not check, say so.
 - quick, learn and setup are outside the flow: end with what finished, with no step number.
 
 ## After approval
