@@ -34,7 +34,7 @@ Once delegated, Claude Code's `/goal` then checks the end condition after every 
 - **One rule decides when to stop.** Inside the approved design and undoable: it goes ahead and records it. Otherwise it stops and asks. Changes to stored data, anything outside the design and edits to judging tests are asked.
 - It also stops and reports when three attempts bring the same test no closer to passing, or after about 20 turns. `/goal`'s checking model judges the count from the conversation, so it is not an exact limit.
 - At the end it lists what it decided on its own in a table by ID, so you can pick what to undo.
-- It still commits only when you ask.
+- It still commits only when you ask, and a hook asks once more right before each commit.
 
 Steps 1–3 run at the scale chosen in step 1. Saying it ("깊게 해줘") skips the question.
 
@@ -86,7 +86,7 @@ dstack/
 ├── .claude-plugin/plugin.json
 ├── references/common.md     criteria, working style, agent calls, after approval, roster, scale, kickoff
 ├── agents/                  8 role files
-├── hooks/hooks.json         asks before a locked file is edited
+├── hooks/hooks.json         asks before a locked file is edited or a commit is made
 ├── scripts/checks.sh        locks and compares the design and judging tests, checks feature notes
 └── skills/                  setup, all, architect, build, review, test, quick, learn
 ```

@@ -1,6 +1,6 @@
 #!/bin/sh
 export LC_ALL=C
-usage='usage: checks.sh lock <file.lock> <file>... | verify <file.lock> | notes <file.md> <status> | guard'
+usage='usage: checks.sh lock <file.lock> <file>... | verify <file.lock> | notes <file.md> <status> | guard | guard-commit'
 notes_limit=20000
 tab=$(printf '\t')
 
@@ -122,6 +122,12 @@ guard() {
   done
 }
 
+guard_commit() {
+  tr -d '\n' | sed -nE 's/.*"command" *: *"(([^"\\]|\\.)*)".*/\1/p' |
+    grep -Eq '(^|[^[:alnum:]_.-]|\\[nt])git( +-[Cc] +[^ ]+| +--?[[:alnum:]-]+(=[^ ]+)?)* +commit([^[:alnum:]-]|$)' || exit 0
+  ask 'dstack: 커밋하려고 해요. 커밋을 요청한 적이 없으면 거절하세요.'
+}
+
 command=$1
 [ $# -gt 0 ] && shift
 case $command in
@@ -129,5 +135,6 @@ case $command in
   verify) [ $# -eq 1 ] || { echo "$usage" >&2; exit 2; }; verify "$1" ;;
   notes) [ $# -eq 2 ] || { echo "$usage" >&2; exit 2; }; notes "$@" ;;
   guard) guard ;;
+  guard-commit) guard_commit ;;
   *) echo "$usage" >&2; exit 2 ;;
 esac

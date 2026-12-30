@@ -7,9 +7,10 @@ Every dstack step follows this file, including when a step skill is invoked on i
 ## 판단 기준
 
 1. **굳이 필요해?** 쓰임새가 없는 기능, 옵션, 상태 저장은 뺍니다. 방어 코드는 근거를 보고 넣거나 뺍니다.
-   - 넣는 것: 신뢰 경계의 입력 검증, 권한·격리 검사, 동시성·트랜잭션 보호, 데이터 유실을 막는 실패 처리
+   - 넣는 것: 신뢰 경계의 입력 검증, 권한·격리 검사, 동시성·트랜잭션 보호(운영에서 생겼거나 데이터가 유실될 때), 데이터 유실을 막는 실패 처리
    - 빼는 것: 필수값이 없을 때 조용히 넘어가는 fallback, 무한히 늘지 않는 데이터에 거는 cap
    - null 체크: 생성자 주입, NOT NULL 컬럼, 이미 검증한 값처럼 코드가 보장할 때만 뺍니다. 외부 입력, 기존 데이터, 역직렬화 결과는 체크합니다. 애매하면 예외로 실패시킵니다.
+   - 드물게 생기는 경쟁 상태나 비정상 데이터 때문에 고치자고 할 때는 운영에서 실제로 생겼는지부터 봅니다. 생긴 적이 없으면 고치지 않고 보고만 합니다. 권한·격리와 데이터 유실은 예외입니다.
    - 넣든 빼든 이유를 한 줄로 말할 수 있어야 합니다.
    - 아직 읽는 곳이 없는 값과, 그 값을 지키려는 장치는 만들지 않습니다. 새 값이나 타입은 처음 쓰는 곳과 같이 냅니다.
 2. **기존 거 못 써?** 새로 만들기 전에 그 코드베이스에 이미 있는 것부터 찾습니다.
@@ -17,6 +18,7 @@ Every dstack step follows this file, including when a step skill is invoked on i
 4. **표준이야?** 주요 서비스와 공식 규격은 어떻게 하는지 확인합니다. 기존 코드가 왜 이렇게 안 했는지도 따집니다.
 5. **세 사람이 다 만족해?** 아키텍처는 완벽해야 하고, 개발자가 보기 좋아야 하고, 운영자가 쓰기 좋아야 합니다.
 6. **개발자가 계속 신경 써야 해?** 깜빡하면 새는 구조나 분기 남발은 실패로 봅니다.
+   - 다른 개발자가 유지보수하기 쉬운지가 첫째입니다. 새로 외울 개념과 이름은 가장 적게 두고, 같은 일은 한 가지 방법으로만 부르게 합니다.
    - 클래스·메서드 이름 목록(허용 목록, 예외 목록)으로 막는 규칙도 실패로 봅니다. 예외가 하나씩 계속 나오면 목록을 늘리지 말고 멈춰서 구조를 다시 봅니다.
 7. **운영에서 버텨?** 그 프로젝트의 운영 환경, 규모, 보안 요구에서 문제없는지 봅니다. 구체 조건은 프로젝트 지침에서 가져옵니다.
 8. **주석 없이 읽혀?** 새 주석은 쓰지 않습니다. 주석을 달고 싶어지면 그 자리가 우회 로직이라는 신호로 보고, 이름·구조·타입을 고쳐 근본적으로 해결합니다.
@@ -28,6 +30,7 @@ Every dstack step follows this file, including when a step skill is invoked on i
 - 질문은 구현 지시가 아닙니다. "~하고 싶어"는 상의하자는 뜻입니다.
 - 결정은 번호별로 합니다(go, 무시, 나중에, 검토). 모든 지적에 ID를 붙입니다.
 - 모호한 설명은 실패입니다. 쉬운 말과 표로 쓰고, 용어는 처음 나올 때 풀어 씁니다. "A안", "B안"처럼 이름만 던지지 않습니다. 작업 중에 붙인 이름(섀도, spike, K1 같은 것)과 지표 약어도 그대로 쓰지 않고 무엇을 하는지로 풀어 씁니다. 앞에서 붙인 ID(D1, R3 같은 것)를 다시 말할 때는 무엇이었는지 짧은 설명을 붙입니다.
+- 결정을 물을 때는 무엇을 정하면 되는지 첫 문장에 한 줄로 씁니다. 고르면 무엇이 바뀌는지와 추천을 붙이고, 배경은 그 뒤에 짧게 씁니다.
 - 추천하기 전에 내 안을 스스로 반박해 보고, 두 안의 장점을 합친 안이 있는지 먼저 찾습니다.
 - 무언가를 끄거나 되돌리자고 추천할 때는 그걸로 잃는 것, 원래 목표를 살리는 다른 길, 둘을 합친 안을 처음부터 같이 보여줍니다. 내가 "그게 더 좋은 거 아니야?"라고 되묻게 만들지 않습니다.
 - 구현해 보고 애매하면 원복합니다. 원복도 선택지입니다.
@@ -46,7 +49,7 @@ Invoking any dstack skill means the user requested subagents and calls to the AI
 - Brief: every brief carries 판단 기준, 기능 원칙, the stack table, the step's inputs and, for every role but the implementer, the role rules below. Only briefs for participants that run the code (implementers, and test runs) also carry the project's verification skill and `verify.md`. A participant's brief also carries the principle documents and `security.md` when they bear on a role it covers (e.g. the threat model for `cso`). Give files that live in the project by path, never by copied text, and never write a secret value in a brief.
 - Later rounds (step 1 part D, step 3): send only the blocking findings, their fixes and the diff since the last round, and only to the participants who raised them. Not the whole design or change again.
 - Failure: if a participant's tool or model fails (e.g. no access, no credits), never drop its role. Show the error and ask with the multiple-choice question tool which model takes the role: the tier's other models first, then host models. Ask in the same call whether to save the switch to the config or use it for this run only. Then rerun that participant. When the rest is delegated (After approval), do not ask: take the tier's next model for this run only, and record it.
-- Code changes: in every step, code is written by the `implementer` role on the 구현 tier. The AI running the step orchestrates and does not write code itself. The quick skill is the one exception.
+- Code changes: in every step, code is written by the `implementer` role on the 구현 tier. The AI running the step orchestrates and does not write code itself. Two exceptions: the quick skill, and a fix the user approved that touches one file and at most 10 lines, which the AI running the step may make itself.
 - Host tool (the AI running this skill): call a subagent with the role's agent (e.g. `dstack:cto`) and the tier's model. For `inherit`, pass no model, so it runs on the session's model.
 - The user's words for this run win over the config, for this run only: e.g. "herdr로 codex랑 claude한테 리뷰 받아줘" runs those reviewers in herdr panes.
 - Other AI tools, when a tier names one or the user asks for one: launch them in a herdr right pane or a tmux split by the Panes setting, or in the background with no pane tool. Write each brief to a file in the scratchpad, starting with the role file's body, and collect results as files.

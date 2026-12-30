@@ -1,5 +1,5 @@
 {
-  "description": "Ask the user before a locked design or judging check is edited",
+  "description": "Ask the user before a locked design or judging check is edited, and before a git commit",
   "hooks": {
     "PreToolUse": [
       {
@@ -8,6 +8,16 @@
           {
             "type": "command",
             "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/checks.sh\" guard",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/checks.sh\" guard-commit",
             "timeout": 10
           }
         ]
