@@ -1,6 +1,6 @@
 #!/bin/sh
 export LC_ALL=C
-usage='usage: checks.sh lock <file.lock> <file>... | verify <file.lock> | notes <file.md> <status> | guard | guard-commit'
+usage='usage: checks.sh lock <file.lock> <file>... | verify <file.lock> | notes <file.md> <status>'
 notes_limit=20000
 tab=$(printf '\t')
 
@@ -101,40 +101,11 @@ notes() {
   exit $status
 }
 
-ask() {
-  printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"ask","permissionDecisionReason":"%s"}}\n' "$1"
-  exit 0
-}
-
-guard() {
-  file=$(tr -d '\n' | sed -n 's/.*"file_path" *: *"\([^"]*\)".*/\1/p')
-  [ -n "$file" ] && real=$(resolve "$file") || exit 0
-  projects=$(cd -- "$HOME/.config/dstack/projects" 2>/dev/null && pwd -P) || exit 0
-  case $real in
-    "$projects"/*.lock | "$projects"/*.lock.d/*) ask 'dstack: 잠금 기록을 직접 고치려고 해요. 거절하세요.' ;;
-  esac
-  entry=$(repo_entry "$real")
-  for lockfile in "$projects"/*/*.lock; do
-    [ -f "$lockfile" ] || continue
-    if cut -f2- "$lockfile" | grep -Fxq -e "-$tab$real" -e "${entry:--$tab$real}"; then
-      ask 'dstack: 승인된 설계나 잠근 판정 테스트를 고치려고 해요. 기준을 바꾸려는 게 아니면 거절하세요.'
-    fi
-  done
-}
-
-guard_commit() {
-  tr -d '\n' | sed -nE 's/.*"command" *: *"(([^"\\]|\\.)*)".*/\1/p' |
-    grep -Eq '(^|[^[:alnum:]_.-]|\\[nt])git( +-[Cc] +[^ ]+| +--?[[:alnum:]-]+(=[^ ]+)?)* +commit([^[:alnum:]-]|$)' || exit 0
-  ask 'dstack: 커밋하려고 해요. 커밋을 요청한 적이 없으면 거절하세요.'
-}
-
 command=$1
 [ $# -gt 0 ] && shift
 case $command in
   lock) [ $# -ge 2 ] || { echo "$usage" >&2; exit 2; }; lock "$@" ;;
   verify) [ $# -eq 1 ] || { echo "$usage" >&2; exit 2; }; verify "$1" ;;
   notes) [ $# -eq 2 ] || { echo "$usage" >&2; exit 2; }; notes "$@" ;;
-  guard) guard ;;
-  guard-commit) guard_commit ;;
   *) echo "$usage" >&2; exit 2 ;;
 esac
