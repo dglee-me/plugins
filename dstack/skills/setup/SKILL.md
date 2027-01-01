@@ -36,7 +36,7 @@ The config lives at `~/.config/dstack/config.md`, per machine, never in a projec
    - Label: the model alone for host models (e.g. `fable`), `<tool> · <model>` for other tools (e.g. `codex · gpt-5.6-sol`). One option per question gets ` (Recommended)`.
    - Description, always as "성능 · 비용": e.g. fable "가장 강함 · 비용 높음", opus "강함 · 비용 중간", sonnet "빠름 · 비용 낮음". For another tool: "다른 AI의 시각 · <config file> 기본 모델".
    - Recommend for 설계 the strongest model, for 리뷰 a model other than the 설계 recommendation, for 구현 the lightest that writes code well.
-4. Write the config from the answers without asking again, and show it with its path. If 설계 and 리뷰 share a model, say so in one line. End with one line: "실행할 때 말로 바꿀 수 있어요. 예: `/dstack:review herdr로 codex한테 리뷰해줘`".
+4. Write the config from the answers without asking again, and show it with its path. If 설계 and 리뷰 share a model, say so in one line. End with one line: "실행할 때 말로 바꿀 수 있어요. 예: `/dstack:verify herdr로 codex한테 리뷰해줘`".
 
 ```markdown
 # dstack config
